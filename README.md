@@ -239,16 +239,6 @@ El workflow principal se encuentra en:
 
 El pipeline se ejecuta al realizar un push a la rama `development`.
 
-```mermaid
-flowchart LR
-    A[Push a development] --> B[Checkout]
-    B --> C[Autenticación AWS]
-    C --> D[Terraform Init]
-    D --> E[Terraform Validate]
-    E --> F[Terraform Plan]
-    F --> G[Terraform Apply]
-```
-
 La conexión con AWS se realiza mediante OIDC, evitando el uso de credenciales permanentes en GitHub.
 
 Para el funcionamiento del pipeline se deben configurar las variables del entorno `dev`:

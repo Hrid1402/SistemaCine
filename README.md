@@ -283,13 +283,3 @@ AWS Backup se utiliza para realizar copias de seguridad de RDS y DynamoDB.
 | Región secundaria | us-east-1 |
 
 También se cuenta con recuperación a un punto en el tiempo (PITR) en DynamoDB y versionado de objetos en S3.
-
-## Mejoras pendientes
-
-- Desarrollo de una interfaz web.
-- Integración de una pasarela de pagos real.
-- Integración del catálogo administrativo con la cartelera.
-- Liberación automática de reservas pendientes de pago.
-- Optimización de costos de infraestructura.
-- Mejoras en las políticas de seguridad.
-- Finalización de la configuración del dominio personalizado con Route 53, ACM y CloudFront.

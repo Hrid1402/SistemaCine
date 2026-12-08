@@ -123,21 +123,19 @@ resource "aws_apigatewayv2_route" "cartelera" {
 }
 
 resource "aws_apigatewayv2_route" "reservar" {
-  api_id               = aws_apigatewayv2_api.cine_api.id
-  route_key            = "POST /reservar"
-  target               = "integrations/${aws_apigatewayv2_integration.reservar.id}"
-  authorization_type   = "JWT"
-  authorizer_id        = aws_apigatewayv2_authorizer.cognito_jwt.id
-  authorization_scopes = ["aws.cognito.signin.user.admin"]
+  api_id             = aws_apigatewayv2_api.cine_api.id
+  route_key          = "POST /reservar"
+  target             = "integrations/${aws_apigatewayv2_integration.reservar.id}"
+  authorization_type = "JWT"
+  authorizer_id      = aws_apigatewayv2_authorizer.cognito_jwt.id
 }
 
 resource "aws_apigatewayv2_route" "pagar" {
-  api_id               = aws_apigatewayv2_api.cine_api.id
-  route_key            = "POST /pagar"
-  target               = "integrations/${aws_apigatewayv2_integration.pagar.id}"
-  authorization_type   = "JWT"
-  authorizer_id        = aws_apigatewayv2_authorizer.cognito_jwt.id
-  authorization_scopes = ["aws.cognito.signin.user.admin"]
+  api_id             = aws_apigatewayv2_api.cine_api.id
+  route_key          = "POST /pagar"
+  target             = "integrations/${aws_apigatewayv2_integration.pagar.id}"
+  authorization_type = "JWT"
+  authorizer_id      = aws_apigatewayv2_authorizer.cognito_jwt.id
 }
 
 resource "aws_apigatewayv2_route" "admin" {

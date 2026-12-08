@@ -1,8 +1,11 @@
+data "aws_caller_identity" "current" {}
+
 //Key Management Service
 resource "aws_kms_key" "main" {
   description             = "Llave KMS para cifrar RDS, DynamoDB, S3 y Secrets Manager"
   deletion_window_in_days = 7
   enable_key_rotation     = true
+  policy                  = data.aws_iam_policy_document.kms_key_policy.json
 
   tags = {
     Name = "${var.project_name}-kms-key"
@@ -43,16 +46,33 @@ resource "aws_kms_alias" "dr" {
   target_key_id = aws_kms_key.dr.key_id
 }
 
-//Key KMS 
+//Key KMS
 data "aws_iam_policy_document" "kms_key_policy" {
   statement {
+    sid       = "EnableIAMUserPermissions"
+    actions   = ["kms:*"]
+    resources = ["*"]
+
+    principals {
+      type        = "AWS"
+      identifiers = ["arn:aws:iam::${data.aws_caller_identity.current.account_id}:root"]
+    }
+  }
+
+  statement {
     sid       = "AllowCloudFrontDecrypt"
-    actions   = ["kms:Decrypt", "kms:DescribeKey"]
+    actions   = ["kms:Decrypt", "kms:Encrypt", "kms:GenerateDataKey*", "kms:DescribeKey"]
     resources = ["*"]
 
     principals {
       type        = "Service"
       identifiers = ["cloudfront.amazonaws.com"]
+    }
+
+    condition {
+      test     = "StringEquals"
+      variable = "AWS:SourceArn"
+      values   = [aws_cloudfront_distribution.cine_cdn.arn]
     }
   }
 }

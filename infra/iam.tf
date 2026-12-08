@@ -324,3 +324,8 @@ resource "aws_iam_role_policy_attachment" "manage_admin_vpc" {
   role       = aws_iam_role.lambda_manage_admin.name
   policy_arn = "arn:aws:iam::aws:policy/service-role/AWSLambdaVPCAccessExecutionRole"
 }
+
+resource "aws_iam_role_policy_attachment" "book_seat_vpc" {
+  role       = aws_iam_role.lambda_book_seat.name
+  policy_arn = "arn:aws:iam::aws:policy/service-role/AWSLambdaVPCAccessExecutionRole"
+}

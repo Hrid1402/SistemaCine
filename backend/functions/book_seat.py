@@ -1,6 +1,7 @@
 import os
 import boto3
 import json
+import psycopg2
 from decimal import Decimal
 from botocore.exceptions import ClientError
 
@@ -9,21 +10,62 @@ table = dynamodb.Table(os.environ['DYNAMODB_TABLE_NAME'])
 sqs_client = boto3.client('sqs')
 
 FALLBACK_CATALOG = {
-    "1": {"title": "Oppenheimer", "price": 15.00, "room": "Sala 1 - 2D", "total_seats": 300},
-    "2": {"title": "La Red Social", "price": 12.50, "room": "Sala 2 - 2D", "total_seats": 300}
+    "1": {"title": "Oppenheimer", "price": 15.00, "room": "Sala 1 - 2D", "total_rows": 15, "total_columns": 20},
+    "2": {"title": "La Red Social", "price": 12.50, "room": "Sala 2 - 2D", "total_rows": 15, "total_columns": 20}
 }
 
-def parse_and_validate_seat_matrix(body):
+def get_showtime_from_db(showtime_id):
+    """Consulta la función, película, sala y precio real desde PostgreSQL (RDS)."""
+    secret_name = os.environ.get('DB_SECRET_NAME')
+    region_name = os.environ.get('AWS_REGION')
+    if not secret_name or not region_name:
+        return None, False
+
+    client = boto3.client('secretsmanager', region_name=region_name)
+    secret = json.loads(client.get_secret_value(SecretId=secret_name)['SecretString'])
+
+    conn = psycopg2.connect(
+        host=secret['host'],
+        database=secret['dbname'],
+        user=secret['username'],
+        password=secret['password'],
+        port=secret.get('port', 5432),
+        connect_timeout=3
+    )
+    cursor = conn.cursor()
+    cursor.execute("""
+        SELECT m.title, s.price, r.name, r.total_rows, r.total_columns
+        FROM showtimes s
+        JOIN movies_catalog m ON s.movie_id = m.id
+        JOIN rooms r ON s.room_id = r.id
+        WHERE s.id = %s;
+    """, (int(showtime_id),))
+    row = cursor.fetchone()
+    cursor.close()
+    conn.close()
+
+    if not row:
+        return None, True
+
+    return {
+        "title": row[0],
+        "price": float(row[1]),
+        "room": row[2],
+        "total_rows": int(row[3]),
+        "total_columns": int(row[4])
+    }, True
+
+def parse_and_validate_seat_matrix(body, max_rows=15, max_cols=20):
     try:
         fila = int(body.get('fila'))
         columna = int(body.get('columna'))
     except (TypeError, ValueError):
         return None, None, None, "Los campos 'fila' y 'columna' son obligatorios y deben ser numéricos."
 
-    if fila < 1 or fila > 15:
-        return None, None, None, f"Fila '{fila}' fuera de rango. Las filas disponibles van del 1 al 15."
-    if columna < 1 or columna > 20:
-        return None, None, None, f"Columna '{columna}' fuera de rango. Las columnas van del 1 al 20."
+    if fila < 1 or fila > max_rows:
+        return None, None, None, f"Fila '{fila}' fuera de rango. Las filas disponibles van del 1 al {max_rows}."
+    if columna < 1 or columna > max_cols:
+        return None, None, None, f"Columna '{columna}' fuera de rango. Las columnas van del 1 al {max_cols}."
 
     row_letter = chr(64 + fila)
     seat_id = f"{row_letter}-{columna}"
@@ -47,20 +89,38 @@ def lambda_handler(event, context):
                 "body": json.dumps({"error": "Falta el parámetro showtime_id en la solicitud."})
             }
 
-        fila, columna, seat_id, seat_error = parse_and_validate_seat_matrix(body)
+        try:
+            movie_info, db_available = get_showtime_from_db(showtime_id)
+        except Exception:
+            movie_info, db_available = None, False
+
+        if db_available and not movie_info:
+            return {
+                "statusCode": 404,
+                "headers": {"Content-Type": "application/json"},
+                "body": json.dumps({"error": f"La función con showtime_id '{showtime_id}' no existe."})
+            }
+
+        if not movie_info:
+            movie_info = FALLBACK_CATALOG.get(str(showtime_id))
+            if not movie_info:
+                return {
+                    "statusCode": 404,
+                    "headers": {"Content-Type": "application/json"},
+                    "body": json.dumps({"error": f"La función con showtime_id '{showtime_id}' no está disponible."})
+                }
+
+        fila, columna, seat_id, seat_error = parse_and_validate_seat_matrix(
+            body,
+            max_rows=movie_info.get("total_rows", 15),
+            max_cols=movie_info.get("total_columns", 20)
+        )
         if seat_error:
             return {
                 "statusCode": 400,
                 "headers": {"Content-Type": "application/json"},
                 "body": json.dumps({"error": seat_error})
             }
-
-        movie_info = FALLBACK_CATALOG.get(str(showtime_id), {
-            "title": body.get("movie_title", f"Función #{showtime_id}"),
-            "price": float(body.get("price", 15.00)),
-            "room": body.get("room", "Sala 1 - 2D"),
-            "total_seats": 300
-        })
 
         title = movie_info["title"]
         price = movie_info["price"]

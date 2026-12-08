@@ -91,6 +91,28 @@ def lambda_handler(event, context):
             price = EXCLUDED.price,
             room = EXCLUDED.room,
             total_seats = EXCLUDED.total_seats;
+
+        INSERT INTO rooms (id, name, total_rows, total_columns)
+        VALUES
+            (1, 'Sala 1 - 2D', 15, 20),
+            (2, 'Sala 2 - 2D', 15, 20)
+        ON CONFLICT (id) DO NOTHING;
+
+        INSERT INTO movies_catalog (id, title, poster_key, duration_minutes)
+        VALUES
+            (1, 'Oppenheimer', 'posters/poster_oppenheimer.jpg', 180),
+            (2, 'La Red Social', 'posters/poster_la_red_social.png', 120)
+        ON CONFLICT (id) DO NOTHING;
+
+        INSERT INTO showtimes (id, movie_id, room_id, price, start_time, end_time)
+        VALUES
+            (1, 1, 1, 15.00, '2026-12-01 18:00:00', '2026-12-01 21:15:00'),
+            (2, 2, 2, 12.50, '2026-12-01 19:00:00', '2026-12-01 21:15:00')
+        ON CONFLICT (id) DO NOTHING;
+
+        SELECT setval(pg_get_serial_sequence('rooms', 'id'), COALESCE((SELECT MAX(id) FROM rooms), 1));
+        SELECT setval(pg_get_serial_sequence('movies_catalog', 'id'), COALESCE((SELECT MAX(id) FROM movies_catalog), 1));
+        SELECT setval(pg_get_serial_sequence('showtimes', 'id'), COALESCE((SELECT MAX(id) FROM showtimes), 1));
     """)
     
     conn.commit()

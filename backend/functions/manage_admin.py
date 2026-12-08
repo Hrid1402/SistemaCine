@@ -100,6 +100,12 @@ def create_showtime(conn, body):
 
     cursor = conn.cursor()
 
+    # Verificar que la sala exista
+    cursor.execute("SELECT id FROM rooms WHERE id = %s;", (room_id,))
+    if not cursor.fetchone():
+        cursor.close()
+        return {"statusCode": 404, "body": json.dumps({"error": f"La sala con ID {room_id} no existe."})}
+
     # Obtener la duración de la película para calcular la hora de fin
     cursor.execute("SELECT duration_minutes, title FROM movies_catalog WHERE id = %s;", (movie_id,))
     movie_row = cursor.fetchone()

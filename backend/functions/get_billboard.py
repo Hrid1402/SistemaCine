@@ -7,10 +7,10 @@ from botocore.client import Config
 
 dynamodb = boto3.resource('dynamodb')
 
-# Caché de respaldo en caso de caída
+# Caché de respaldo en caso de caída (showtime_id, title, poster_key, price, room, total_seats, total_rows, total_columns)
 FALLBACK_MOVIES = [
-    (1, 'Oppenheimer', 'posters/poster_oppenheimer.jpg', 15.00, 'Sala 1 - 2D', 300),
-    (2, 'La Red Social', 'posters/poster_la_red_social.png', 12.50, 'Sala 2 - 2D', 300)
+    (1, 'Oppenheimer', 'posters/poster_oppenheimer.jpg', 15.00, 'Sala 1 - 2D', 300, 15, 20),
+    (2, 'La Red Social', 'posters/poster_la_red_social.png', 12.50, 'Sala 2 - 2D', 300, 15, 20)
 ]
 
 def lambda_handler(event, context):
@@ -35,10 +35,20 @@ def lambda_handler(event, context):
                 connect_timeout=3
             )
             cursor = conn.cursor()
-            cursor.execute("SELECT id, title, poster_key, price, room, total_seats FROM movies;")
+            cursor.execute("""
+                SELECT s.id, m.title, m.poster_key, s.price, r.name,
+                       (r.total_rows * r.total_columns) AS total_seats,
+                       r.total_rows, r.total_columns
+                FROM showtimes s
+                JOIN movies_catalog m ON s.movie_id = m.id
+                JOIN rooms r ON s.room_id = r.id
+                ORDER BY s.id;
+            """)
             rows = cursor.fetchall()
             cursor.close()
             conn.close()
+            if not rows:
+                rows = FALLBACK_MOVIES
         except Exception:
             # Fallback automático a caché si RDS no disponible
             rows = FALLBACK_MOVIES
@@ -65,13 +75,15 @@ def lambda_handler(event, context):
                 seats_status_map[(f, c)] = item.get('status', 'OCUPADO')
 
             room_matrix = []
-            total_seats = int(r[5]) if r[5] else 300
+            total_rows = int(r[6]) if len(r) > 6 and r[6] else 15
+            total_cols = int(r[7]) if len(r) > 7 and r[7] else 20
+            total_seats = int(r[5]) if r[5] else (total_rows * total_cols)
             occupied_count = 0
 
-            for r_idx in range(1, 16):
+            for r_idx in range(1, total_rows + 1):
                 row_seats = []
                 row_letter = chr(64 + r_idx)
-                for c_idx in range(1, 21):
+                for c_idx in range(1, total_cols + 1):
                     status = "DISPONIBLE"
                     if (r_idx, c_idx) in seats_status_map:
                         status = seats_status_map[(r_idx, c_idx)]

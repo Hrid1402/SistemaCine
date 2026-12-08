@@ -94,6 +94,12 @@ resource "aws_lambda_function" "book_seat" {
   timeout          = 15
   memory_size      = 256
 
+  # Integración con la Red Privada (VPC) para consultar showtimes en RDS
+  vpc_config {
+    subnet_ids         = [aws_subnet.privada_az1.id, aws_subnet.privada_az2.id]
+    security_group_ids = [aws_security_group.lambda_vpc_sg.id]
+  }
+
   environment {
     variables = {
       DYNAMODB_TABLE_NAME = aws_dynamodb_table.seats.name

@@ -393,6 +393,11 @@ resource "aws_iam_role_policy_attachment" "book_seat_dlq" {
   policy_arn = aws_iam_policy.book_seat_dlq_policy.arn
 }
 
+resource "aws_iam_role_policy_attachment" "book_seat_xray" {
+  role       = aws_iam_role.lambda_book_seat.name
+  policy_arn = "arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess"
+}
+
 resource "aws_sqs_queue" "init_db_dlq" {
   name                              = "${var.project_name}-init-db-dlq"
   message_retention_seconds         = 1209600

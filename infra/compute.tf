@@ -110,6 +110,10 @@ resource "aws_lambda_function" "book_seat" {
   kms_key_arn                    = aws_kms_key.main.arn
   code_signing_config_arn        = aws_lambda_code_signing_config.main.arn
 
+  tracing_config {
+    mode = "Active"
+  }
+
   dead_letter_config {
     target_arn = aws_sqs_queue.book_seat_dlq.arn
   }

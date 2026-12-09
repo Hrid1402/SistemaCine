@@ -1,6 +1,6 @@
 <?xml version="1.0" ?>
-<testsuites disabled="0" errors="0" failures="45" tests="286" time="0.0">
-	<testsuite disabled="0" errors="0" failures="45" name="terraform scan" skipped="1" tests="286" time="0">
+<testsuites disabled="0" errors="0" failures="44" tests="286" time="0.0">
+	<testsuite disabled="0" errors="0" failures="44" name="terraform scan" skipped="1" tests="286" time="0">
 		<properties>
 			<property name="directory" value="['/tf']"/>
 			<property name="add_check" value="False"/>
@@ -62,6 +62,7 @@
 		<testcase name="[NONE][CKV_AWS_50] X-Ray tracing is enabled for Lambda" classname="/compute.tf.aws_lambda_function.process_payment" file="/compute.tf"/>
 		<testcase name="[NONE][CKV_AWS_45] Ensure no hard-coded secrets exist in lambda environment" classname="/compute.tf.aws_lambda_function.process_payment" file="/compute.tf"/>
 		<testcase name="[NONE][CKV_AWS_117] Ensure that AWS Lambda function is configured inside a VPC" classname="/compute.tf.aws_lambda_function.process_payment" file="/compute.tf"/>
+		<testcase name="[NONE][CKV_AWS_115] Ensure that AWS Lambda function is configured for function-level concurrent execution limit" classname="/compute.tf.aws_lambda_function.process_payment" file="/compute.tf"/>
 		<testcase name="[NONE][CKV_AWS_363] Ensure Lambda Runtime is not deprecated" classname="/compute.tf.aws_lambda_function.manage_admin" file="/compute.tf"/>
 		<testcase name="[NONE][CKV_AWS_45] Ensure no hard-coded secrets exist in lambda environment" classname="/compute.tf.aws_lambda_function.manage_admin" file="/compute.tf"/>
 		<testcase name="[NONE][CKV_AWS_117] Ensure that AWS Lambda function is configured inside a VPC" classname="/compute.tf.aws_lambda_function.manage_admin" file="/compute.tf"/>
@@ -790,7 +791,7 @@ Guideline: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aw
 		<testcase name="[NONE][CKV_AWS_116] Ensure that AWS Lambda function is configured for a Dead Letter Queue(DLQ)" classname="/compute.tf.aws_lambda_function.process_payment" file="/compute.tf">
 			<failure type="failure" message="Ensure that AWS Lambda function is configured for a Dead Letter Queue(DLQ)">
 Resource: aws_lambda_function.process_payment
-File: /compute.tf: 105-134
+File: /compute.tf: 105-135
 Guideline: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-general-policies/ensure-that-aws-lambda-function-is-configured-for-a-dead-letter-queue-dlq
 
 		105 | resource &quot;aws_lambda_function&quot; &quot;process_payment&quot; {
@@ -803,32 +804,33 @@ Guideline: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aw
 		112 |   layers           = [aws_lambda_layer_version.psycopg2_layer.arn]
 		113 |   timeout          = 15
 		114 |   memory_size      = 256
-		115 | 
-		116 |   tracing_config {
-		117 |     mode = &quot;Active&quot;
-		118 |   }
-		119 |   
-		120 |   # Integración con la Red Privada (VPC)
-		121 |   vpc_config {
-		122 |     subnet_ids         = [aws_subnet.privada_az1.id, aws_subnet.privada_az2.id]
-		123 |     security_group_ids = [aws_security_group.lambda_vpc_sg.id]
-		124 |   }
-		125 | 
-		126 |   environment {
-		127 |     variables = {
-		128 |       DB_SECRET_NAME      = aws_secretsmanager_secret.db_secret.name
-		129 |       DB_HOST             = aws_db_proxy.postgres_proxy.endpoint
-		130 |       DYNAMODB_TABLE_NAME = aws_dynamodb_table.seats.name
-		131 |       SNS_TOPIC_ARN       = aws_sns_topic.alertas.arn
-		132 |     }
-		133 |   }
-		134 | }
+		115 |   reserved_concurrent_executions = 20
+		116 | 
+		117 |   tracing_config {
+		118 |     mode = &quot;Active&quot;
+		119 |   }
+		120 | 
+		121 |   # Integración con la Red Privada (VPC)
+		122 |   vpc_config {
+		123 |     subnet_ids         = [aws_subnet.privada_az1.id, aws_subnet.privada_az2.id]
+		124 |     security_group_ids = [aws_security_group.lambda_vpc_sg.id]
+		125 |   }
+		126 | 
+		127 |   environment {
+		128 |     variables = {
+		129 |       DB_SECRET_NAME      = aws_secretsmanager_secret.db_secret.name
+		130 |       DB_HOST             = aws_db_proxy.postgres_proxy.endpoint
+		131 |       DYNAMODB_TABLE_NAME = aws_dynamodb_table.seats.name
+		132 |       SNS_TOPIC_ARN       = aws_sns_topic.alertas.arn
+		133 |     }
+		134 |   }
+		135 | }
 </failure>
 		</testcase>
 		<testcase name="[NONE][CKV_AWS_173] Check encryption settings for Lambda environmental variable" classname="/compute.tf.aws_lambda_function.process_payment" file="/compute.tf">
 			<failure type="failure" message="Check encryption settings for Lambda environmental variable">
 Resource: aws_lambda_function.process_payment
-File: /compute.tf: 105-134
+File: /compute.tf: 105-135
 Guideline: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-serverless-policies/bc-aws-serverless-5
 
 		105 | resource &quot;aws_lambda_function&quot; &quot;process_payment&quot; {
@@ -841,70 +843,33 @@ Guideline: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aw
 		112 |   layers           = [aws_lambda_layer_version.psycopg2_layer.arn]
 		113 |   timeout          = 15
 		114 |   memory_size      = 256
-		115 | 
-		116 |   tracing_config {
-		117 |     mode = &quot;Active&quot;
-		118 |   }
-		119 |   
-		120 |   # Integración con la Red Privada (VPC)
-		121 |   vpc_config {
-		122 |     subnet_ids         = [aws_subnet.privada_az1.id, aws_subnet.privada_az2.id]
-		123 |     security_group_ids = [aws_security_group.lambda_vpc_sg.id]
-		124 |   }
-		125 | 
-		126 |   environment {
-		127 |     variables = {
-		128 |       DB_SECRET_NAME      = aws_secretsmanager_secret.db_secret.name
-		129 |       DB_HOST             = aws_db_proxy.postgres_proxy.endpoint
-		130 |       DYNAMODB_TABLE_NAME = aws_dynamodb_table.seats.name
-		131 |       SNS_TOPIC_ARN       = aws_sns_topic.alertas.arn
-		132 |     }
-		133 |   }
-		134 | }
-</failure>
-		</testcase>
-		<testcase name="[NONE][CKV_AWS_115] Ensure that AWS Lambda function is configured for function-level concurrent execution limit" classname="/compute.tf.aws_lambda_function.process_payment" file="/compute.tf">
-			<failure type="failure" message="Ensure that AWS Lambda function is configured for function-level concurrent execution limit">
-Resource: aws_lambda_function.process_payment
-File: /compute.tf: 105-134
-Guideline: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-general-policies/ensure-that-aws-lambda-function-is-configured-for-function-level-concurrent-execution-limit
-
-		105 | resource &quot;aws_lambda_function&quot; &quot;process_payment&quot; {
-		106 |   filename         = data.archive_file.lambda_zip.output_path
-		107 |   function_name    = &quot;cine-process-payment&quot;
-		108 |   role             = aws_iam_role.lambda_process_payment.arn
-		109 |   handler          = &quot;process_payment.lambda_handler&quot;
-		110 |   runtime          = &quot;python3.11&quot;
-		111 |   source_code_hash = data.archive_file.lambda_zip.output_base64sha256
-		112 |   layers           = [aws_lambda_layer_version.psycopg2_layer.arn]
-		113 |   timeout          = 15
-		114 |   memory_size      = 256
-		115 | 
-		116 |   tracing_config {
-		117 |     mode = &quot;Active&quot;
-		118 |   }
-		119 |   
-		120 |   # Integración con la Red Privada (VPC)
-		121 |   vpc_config {
-		122 |     subnet_ids         = [aws_subnet.privada_az1.id, aws_subnet.privada_az2.id]
-		123 |     security_group_ids = [aws_security_group.lambda_vpc_sg.id]
-		124 |   }
-		125 | 
-		126 |   environment {
-		127 |     variables = {
-		128 |       DB_SECRET_NAME      = aws_secretsmanager_secret.db_secret.name
-		129 |       DB_HOST             = aws_db_proxy.postgres_proxy.endpoint
-		130 |       DYNAMODB_TABLE_NAME = aws_dynamodb_table.seats.name
-		131 |       SNS_TOPIC_ARN       = aws_sns_topic.alertas.arn
-		132 |     }
-		133 |   }
-		134 | }
+		115 |   reserved_concurrent_executions = 20
+		116 | 
+		117 |   tracing_config {
+		118 |     mode = &quot;Active&quot;
+		119 |   }
+		120 | 
+		121 |   # Integración con la Red Privada (VPC)
+		122 |   vpc_config {
+		123 |     subnet_ids         = [aws_subnet.privada_az1.id, aws_subnet.privada_az2.id]
+		124 |     security_group_ids = [aws_security_group.lambda_vpc_sg.id]
+		125 |   }
+		126 | 
+		127 |   environment {
+		128 |     variables = {
+		129 |       DB_SECRET_NAME      = aws_secretsmanager_secret.db_secret.name
+		130 |       DB_HOST             = aws_db_proxy.postgres_proxy.endpoint
+		131 |       DYNAMODB_TABLE_NAME = aws_dynamodb_table.seats.name
+		132 |       SNS_TOPIC_ARN       = aws_sns_topic.alertas.arn
+		133 |     }
+		134 |   }
+		135 | }
 </failure>
 		</testcase>
 		<testcase name="[NONE][CKV_AWS_272] Ensure AWS Lambda function is configured to validate code-signing" classname="/compute.tf.aws_lambda_function.process_payment" file="/compute.tf">
 			<failure type="failure" message="Ensure AWS Lambda function is configured to validate code-signing">
 Resource: aws_lambda_function.process_payment
-File: /compute.tf: 105-134
+File: /compute.tf: 105-135
 Guideline: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-general-policies/bc-aws-272
 
 		105 | resource &quot;aws_lambda_function&quot; &quot;process_payment&quot; {
@@ -917,186 +882,187 @@ Guideline: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aw
 		112 |   layers           = [aws_lambda_layer_version.psycopg2_layer.arn]
 		113 |   timeout          = 15
 		114 |   memory_size      = 256
-		115 | 
-		116 |   tracing_config {
-		117 |     mode = &quot;Active&quot;
-		118 |   }
-		119 |   
-		120 |   # Integración con la Red Privada (VPC)
-		121 |   vpc_config {
-		122 |     subnet_ids         = [aws_subnet.privada_az1.id, aws_subnet.privada_az2.id]
-		123 |     security_group_ids = [aws_security_group.lambda_vpc_sg.id]
-		124 |   }
-		125 | 
-		126 |   environment {
-		127 |     variables = {
-		128 |       DB_SECRET_NAME      = aws_secretsmanager_secret.db_secret.name
-		129 |       DB_HOST             = aws_db_proxy.postgres_proxy.endpoint
-		130 |       DYNAMODB_TABLE_NAME = aws_dynamodb_table.seats.name
-		131 |       SNS_TOPIC_ARN       = aws_sns_topic.alertas.arn
-		132 |     }
-		133 |   }
-		134 | }
+		115 |   reserved_concurrent_executions = 20
+		116 | 
+		117 |   tracing_config {
+		118 |     mode = &quot;Active&quot;
+		119 |   }
+		120 | 
+		121 |   # Integración con la Red Privada (VPC)
+		122 |   vpc_config {
+		123 |     subnet_ids         = [aws_subnet.privada_az1.id, aws_subnet.privada_az2.id]
+		124 |     security_group_ids = [aws_security_group.lambda_vpc_sg.id]
+		125 |   }
+		126 | 
+		127 |   environment {
+		128 |     variables = {
+		129 |       DB_SECRET_NAME      = aws_secretsmanager_secret.db_secret.name
+		130 |       DB_HOST             = aws_db_proxy.postgres_proxy.endpoint
+		131 |       DYNAMODB_TABLE_NAME = aws_dynamodb_table.seats.name
+		132 |       SNS_TOPIC_ARN       = aws_sns_topic.alertas.arn
+		133 |     }
+		134 |   }
+		135 | }
 </failure>
 		</testcase>
 		<testcase name="[NONE][CKV_AWS_116] Ensure that AWS Lambda function is configured for a Dead Letter Queue(DLQ)" classname="/compute.tf.aws_lambda_function.manage_admin" file="/compute.tf">
 			<failure type="failure" message="Ensure that AWS Lambda function is configured for a Dead Letter Queue(DLQ)">
 Resource: aws_lambda_function.manage_admin
-File: /compute.tf: 137-160
+File: /compute.tf: 138-161
 Guideline: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-general-policies/ensure-that-aws-lambda-function-is-configured-for-a-dead-letter-queue-dlq
 
-		137 | resource &quot;aws_lambda_function&quot; &quot;manage_admin&quot; {
-		138 |   filename         = data.archive_file.lambda_zip.output_path
-		139 |   function_name    = &quot;cine-manage-admin&quot;
-		140 |   role             = aws_iam_role.lambda_manage_admin.arn
-		141 |   handler          = &quot;manage_admin.lambda_handler&quot;
-		142 |   runtime          = &quot;python3.11&quot;
-		143 |   source_code_hash = data.archive_file.lambda_zip.output_base64sha256
-		144 |   layers           = [aws_lambda_layer_version.psycopg2_layer.arn]
-		145 |   timeout          = 15
-		146 |   memory_size      = 256
-		147 | 
-		148 |   # Integración con la Red Privada (VPC)
-		149 |   vpc_config {
-		150 |     subnet_ids         = [aws_subnet.privada_az1.id, aws_subnet.privada_az2.id]
-		151 |     security_group_ids = [aws_security_group.lambda_vpc_sg.id]
-		152 |   }
-		153 | 
-		154 |   environment {
-		155 |     variables = {
-		156 |       DB_SECRET_NAME = aws_secretsmanager_secret.db_secret.name
-		157 |       DB_HOST        = aws_db_proxy.postgres_proxy.endpoint
-		158 |     }
-		159 |   }
-		160 | }
+		138 | resource &quot;aws_lambda_function&quot; &quot;manage_admin&quot; {
+		139 |   filename         = data.archive_file.lambda_zip.output_path
+		140 |   function_name    = &quot;cine-manage-admin&quot;
+		141 |   role             = aws_iam_role.lambda_manage_admin.arn
+		142 |   handler          = &quot;manage_admin.lambda_handler&quot;
+		143 |   runtime          = &quot;python3.11&quot;
+		144 |   source_code_hash = data.archive_file.lambda_zip.output_base64sha256
+		145 |   layers           = [aws_lambda_layer_version.psycopg2_layer.arn]
+		146 |   timeout          = 15
+		147 |   memory_size      = 256
+		148 | 
+		149 |   # Integración con la Red Privada (VPC)
+		150 |   vpc_config {
+		151 |     subnet_ids         = [aws_subnet.privada_az1.id, aws_subnet.privada_az2.id]
+		152 |     security_group_ids = [aws_security_group.lambda_vpc_sg.id]
+		153 |   }
+		154 | 
+		155 |   environment {
+		156 |     variables = {
+		157 |       DB_SECRET_NAME = aws_secretsmanager_secret.db_secret.name
+		158 |       DB_HOST        = aws_db_proxy.postgres_proxy.endpoint
+		159 |     }
+		160 |   }
+		161 | }
 </failure>
 		</testcase>
 		<testcase name="[NONE][CKV_AWS_50] X-Ray tracing is enabled for Lambda" classname="/compute.tf.aws_lambda_function.manage_admin" file="/compute.tf">
 			<failure type="failure" message="X-Ray tracing is enabled for Lambda">
 Resource: aws_lambda_function.manage_admin
-File: /compute.tf: 137-160
+File: /compute.tf: 138-161
 Guideline: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-serverless-policies/bc-aws-serverless-4
 
-		137 | resource &quot;aws_lambda_function&quot; &quot;manage_admin&quot; {
-		138 |   filename         = data.archive_file.lambda_zip.output_path
-		139 |   function_name    = &quot;cine-manage-admin&quot;
-		140 |   role             = aws_iam_role.lambda_manage_admin.arn
-		141 |   handler          = &quot;manage_admin.lambda_handler&quot;
-		142 |   runtime          = &quot;python3.11&quot;
-		143 |   source_code_hash = data.archive_file.lambda_zip.output_base64sha256
-		144 |   layers           = [aws_lambda_layer_version.psycopg2_layer.arn]
-		145 |   timeout          = 15
-		146 |   memory_size      = 256
-		147 | 
-		148 |   # Integración con la Red Privada (VPC)
-		149 |   vpc_config {
-		150 |     subnet_ids         = [aws_subnet.privada_az1.id, aws_subnet.privada_az2.id]
-		151 |     security_group_ids = [aws_security_group.lambda_vpc_sg.id]
-		152 |   }
-		153 | 
-		154 |   environment {
-		155 |     variables = {
-		156 |       DB_SECRET_NAME = aws_secretsmanager_secret.db_secret.name
-		157 |       DB_HOST        = aws_db_proxy.postgres_proxy.endpoint
-		158 |     }
-		159 |   }
-		160 | }
+		138 | resource &quot;aws_lambda_function&quot; &quot;manage_admin&quot; {
+		139 |   filename         = data.archive_file.lambda_zip.output_path
+		140 |   function_name    = &quot;cine-manage-admin&quot;
+		141 |   role             = aws_iam_role.lambda_manage_admin.arn
+		142 |   handler          = &quot;manage_admin.lambda_handler&quot;
+		143 |   runtime          = &quot;python3.11&quot;
+		144 |   source_code_hash = data.archive_file.lambda_zip.output_base64sha256
+		145 |   layers           = [aws_lambda_layer_version.psycopg2_layer.arn]
+		146 |   timeout          = 15
+		147 |   memory_size      = 256
+		148 | 
+		149 |   # Integración con la Red Privada (VPC)
+		150 |   vpc_config {
+		151 |     subnet_ids         = [aws_subnet.privada_az1.id, aws_subnet.privada_az2.id]
+		152 |     security_group_ids = [aws_security_group.lambda_vpc_sg.id]
+		153 |   }
+		154 | 
+		155 |   environment {
+		156 |     variables = {
+		157 |       DB_SECRET_NAME = aws_secretsmanager_secret.db_secret.name
+		158 |       DB_HOST        = aws_db_proxy.postgres_proxy.endpoint
+		159 |     }
+		160 |   }
+		161 | }
 </failure>
 		</testcase>
 		<testcase name="[NONE][CKV_AWS_173] Check encryption settings for Lambda environmental variable" classname="/compute.tf.aws_lambda_function.manage_admin" file="/compute.tf">
 			<failure type="failure" message="Check encryption settings for Lambda environmental variable">
 Resource: aws_lambda_function.manage_admin
-File: /compute.tf: 137-160
+File: /compute.tf: 138-161
 Guideline: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-serverless-policies/bc-aws-serverless-5
 
-		137 | resource &quot;aws_lambda_function&quot; &quot;manage_admin&quot; {
-		138 |   filename         = data.archive_file.lambda_zip.output_path
-		139 |   function_name    = &quot;cine-manage-admin&quot;
-		140 |   role             = aws_iam_role.lambda_manage_admin.arn
-		141 |   handler          = &quot;manage_admin.lambda_handler&quot;
-		142 |   runtime          = &quot;python3.11&quot;
-		143 |   source_code_hash = data.archive_file.lambda_zip.output_base64sha256
-		144 |   layers           = [aws_lambda_layer_version.psycopg2_layer.arn]
-		145 |   timeout          = 15
-		146 |   memory_size      = 256
-		147 | 
-		148 |   # Integración con la Red Privada (VPC)
-		149 |   vpc_config {
-		150 |     subnet_ids         = [aws_subnet.privada_az1.id, aws_subnet.privada_az2.id]
-		151 |     security_group_ids = [aws_security_group.lambda_vpc_sg.id]
-		152 |   }
-		153 | 
-		154 |   environment {
-		155 |     variables = {
-		156 |       DB_SECRET_NAME = aws_secretsmanager_secret.db_secret.name
-		157 |       DB_HOST        = aws_db_proxy.postgres_proxy.endpoint
-		158 |     }
-		159 |   }
-		160 | }
+		138 | resource &quot;aws_lambda_function&quot; &quot;manage_admin&quot; {
+		139 |   filename         = data.archive_file.lambda_zip.output_path
+		140 |   function_name    = &quot;cine-manage-admin&quot;
+		141 |   role             = aws_iam_role.lambda_manage_admin.arn
+		142 |   handler          = &quot;manage_admin.lambda_handler&quot;
+		143 |   runtime          = &quot;python3.11&quot;
+		144 |   source_code_hash = data.archive_file.lambda_zip.output_base64sha256
+		145 |   layers           = [aws_lambda_layer_version.psycopg2_layer.arn]
+		146 |   timeout          = 15
+		147 |   memory_size      = 256
+		148 | 
+		149 |   # Integración con la Red Privada (VPC)
+		150 |   vpc_config {
+		151 |     subnet_ids         = [aws_subnet.privada_az1.id, aws_subnet.privada_az2.id]
+		152 |     security_group_ids = [aws_security_group.lambda_vpc_sg.id]
+		153 |   }
+		154 | 
+		155 |   environment {
+		156 |     variables = {
+		157 |       DB_SECRET_NAME = aws_secretsmanager_secret.db_secret.name
+		158 |       DB_HOST        = aws_db_proxy.postgres_proxy.endpoint
+		159 |     }
+		160 |   }
+		161 | }
 </failure>
 		</testcase>
 		<testcase name="[NONE][CKV_AWS_115] Ensure that AWS Lambda function is configured for function-level concurrent execution limit" classname="/compute.tf.aws_lambda_function.manage_admin" file="/compute.tf">
 			<failure type="failure" message="Ensure that AWS Lambda function is configured for function-level concurrent execution limit">
 Resource: aws_lambda_function.manage_admin
-File: /compute.tf: 137-160
+File: /compute.tf: 138-161
 Guideline: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-general-policies/ensure-that-aws-lambda-function-is-configured-for-function-level-concurrent-execution-limit
 
-		137 | resource &quot;aws_lambda_function&quot; &quot;manage_admin&quot; {
-		138 |   filename         = data.archive_file.lambda_zip.output_path
-		139 |   function_name    = &quot;cine-manage-admin&quot;
-		140 |   role             = aws_iam_role.lambda_manage_admin.arn
-		141 |   handler          = &quot;manage_admin.lambda_handler&quot;
-		142 |   runtime          = &quot;python3.11&quot;
-		143 |   source_code_hash = data.archive_file.lambda_zip.output_base64sha256
-		144 |   layers           = [aws_lambda_layer_version.psycopg2_layer.arn]
-		145 |   timeout          = 15
-		146 |   memory_size      = 256
-		147 | 
-		148 |   # Integración con la Red Privada (VPC)
-		149 |   vpc_config {
-		150 |     subnet_ids         = [aws_subnet.privada_az1.id, aws_subnet.privada_az2.id]
-		151 |     security_group_ids = [aws_security_group.lambda_vpc_sg.id]
-		152 |   }
-		153 | 
-		154 |   environment {
-		155 |     variables = {
-		156 |       DB_SECRET_NAME = aws_secretsmanager_secret.db_secret.name
-		157 |       DB_HOST        = aws_db_proxy.postgres_proxy.endpoint
-		158 |     }
-		159 |   }
-		160 | }
+		138 | resource &quot;aws_lambda_function&quot; &quot;manage_admin&quot; {
+		139 |   filename         = data.archive_file.lambda_zip.output_path
+		140 |   function_name    = &quot;cine-manage-admin&quot;
+		141 |   role             = aws_iam_role.lambda_manage_admin.arn
+		142 |   handler          = &quot;manage_admin.lambda_handler&quot;
+		143 |   runtime          = &quot;python3.11&quot;
+		144 |   source_code_hash = data.archive_file.lambda_zip.output_base64sha256
+		145 |   layers           = [aws_lambda_layer_version.psycopg2_layer.arn]
+		146 |   timeout          = 15
+		147 |   memory_size      = 256
+		148 | 
+		149 |   # Integración con la Red Privada (VPC)
+		150 |   vpc_config {
+		151 |     subnet_ids         = [aws_subnet.privada_az1.id, aws_subnet.privada_az2.id]
+		152 |     security_group_ids = [aws_security_group.lambda_vpc_sg.id]
+		153 |   }
+		154 | 
+		155 |   environment {
+		156 |     variables = {
+		157 |       DB_SECRET_NAME = aws_secretsmanager_secret.db_secret.name
+		158 |       DB_HOST        = aws_db_proxy.postgres_proxy.endpoint
+		159 |     }
+		160 |   }
+		161 | }
 </failure>
 		</testcase>
 		<testcase name="[NONE][CKV_AWS_272] Ensure AWS Lambda function is configured to validate code-signing" classname="/compute.tf.aws_lambda_function.manage_admin" file="/compute.tf">
 			<failure type="failure" message="Ensure AWS Lambda function is configured to validate code-signing">
 Resource: aws_lambda_function.manage_admin
-File: /compute.tf: 137-160
+File: /compute.tf: 138-161
 Guideline: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-general-policies/bc-aws-272
 
-		137 | resource &quot;aws_lambda_function&quot; &quot;manage_admin&quot; {
-		138 |   filename         = data.archive_file.lambda_zip.output_path
-		139 |   function_name    = &quot;cine-manage-admin&quot;
-		140 |   role             = aws_iam_role.lambda_manage_admin.arn
-		141 |   handler          = &quot;manage_admin.lambda_handler&quot;
-		142 |   runtime          = &quot;python3.11&quot;
-		143 |   source_code_hash = data.archive_file.lambda_zip.output_base64sha256
-		144 |   layers           = [aws_lambda_layer_version.psycopg2_layer.arn]
-		145 |   timeout          = 15
-		146 |   memory_size      = 256
-		147 | 
-		148 |   # Integración con la Red Privada (VPC)
-		149 |   vpc_config {
-		150 |     subnet_ids         = [aws_subnet.privada_az1.id, aws_subnet.privada_az2.id]
-		151 |     security_group_ids = [aws_security_group.lambda_vpc_sg.id]
-		152 |   }
-		153 | 
-		154 |   environment {
-		155 |     variables = {
-		156 |       DB_SECRET_NAME = aws_secretsmanager_secret.db_secret.name
-		157 |       DB_HOST        = aws_db_proxy.postgres_proxy.endpoint
-		158 |     }
-		159 |   }
-		160 | }
+		138 | resource &quot;aws_lambda_function&quot; &quot;manage_admin&quot; {
+		139 |   filename         = data.archive_file.lambda_zip.output_path
+		140 |   function_name    = &quot;cine-manage-admin&quot;
+		141 |   role             = aws_iam_role.lambda_manage_admin.arn
+		142 |   handler          = &quot;manage_admin.lambda_handler&quot;
+		143 |   runtime          = &quot;python3.11&quot;
+		144 |   source_code_hash = data.archive_file.lambda_zip.output_base64sha256
+		145 |   layers           = [aws_lambda_layer_version.psycopg2_layer.arn]
+		146 |   timeout          = 15
+		147 |   memory_size      = 256
+		148 | 
+		149 |   # Integración con la Red Privada (VPC)
+		150 |   vpc_config {
+		151 |     subnet_ids         = [aws_subnet.privada_az1.id, aws_subnet.privada_az2.id]
+		152 |     security_group_ids = [aws_security_group.lambda_vpc_sg.id]
+		153 |   }
+		154 | 
+		155 |   environment {
+		156 |     variables = {
+		157 |       DB_SECRET_NAME = aws_secretsmanager_secret.db_secret.name
+		158 |       DB_HOST        = aws_db_proxy.postgres_proxy.endpoint
+		159 |     }
+		160 |   }
+		161 | }
 </failure>
 		</testcase>
 		<testcase name="[NONE][CKV_AWS_382] Ensure no security groups allow egress from 0.0.0.0:0 to port -1" classname="/database_rds.tf.aws_security_group.rds_sg" file="/database_rds.tf">

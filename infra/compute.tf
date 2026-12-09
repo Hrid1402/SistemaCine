@@ -112,11 +112,12 @@ resource "aws_lambda_function" "process_payment" {
   layers           = [aws_lambda_layer_version.psycopg2_layer.arn]
   timeout          = 15
   memory_size      = 256
+  reserved_concurrent_executions = 20
 
   tracing_config {
     mode = "Active"
   }
-  
+
   # Integración con la Red Privada (VPC)
   vpc_config {
     subnet_ids         = [aws_subnet.privada_az1.id, aws_subnet.privada_az2.id]

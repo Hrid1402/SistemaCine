@@ -137,10 +137,12 @@ resource "aws_s3_bucket_cors_configuration" "posters_cors" {
 // Bucket para registros de acceso S3
 resource "aws_s3_bucket" "access_logs" {
   #checkov:skip=CKV_AWS_18:Bucket de destino de logs para evitar registros recursivos
+  #checkov:skip=CKV_AWS_144:Bucket exclusivo de logs con ciclo de vida de 30 dias; no requiere replicacion cross-region
   #checkov:skip=CKV_AWS_145:SSE-S3 para entrega de registros de acceso S3
   #checkov:skip=CKV2_AWS_62:Bucket exclusivo para almacenamiento de logs
 
   bucket_prefix = "${var.project_name}-${var.environment}-logs-"
+  force_destroy = true
 
   tags = {
     Name = "${var.project_name}-access-logs"
@@ -234,10 +236,12 @@ resource "aws_s3_bucket_logging" "posters_logging" {
 // Bucket de logs de CloudFront
 resource "aws_s3_bucket" "cloudfront_logs" {
   #checkov:skip=CKV_AWS_18:Bucket exclusivo de logs para evitar registros recursivos
+  #checkov:skip=CKV_AWS_144:Bucket exclusivo de logs con ciclo de vida de 30 dias; no requiere replicacion cross-region
   #checkov:skip=CKV_AWS_145:Se utiliza cifrado SSE-S3 para los logs
   #checkov:skip=CKV2_AWS_62:Bucket exclusivo para almacenar logs
 
   bucket_prefix = "${var.project_name}-${var.environment}-cdn-logs-"
+  force_destroy = true
 
   tags = {
     Name = "${var.project_name}-cloudfront-logs"
@@ -251,6 +255,15 @@ resource "aws_s3_bucket_ownership_controls" "cloudfront_logs" {
   rule {
     object_ownership = "BucketOwnerPreferred"
   }
+}
+
+resource "aws_s3_bucket_acl" "cloudfront_logs" {
+  depends_on = [
+    aws_s3_bucket_ownership_controls.cloudfront_logs,
+    aws_s3_bucket_public_access_block.cloudfront_logs
+  ]
+  bucket = aws_s3_bucket.cloudfront_logs.id
+  acl    = "log-delivery-write"
 }
 
 resource "aws_s3_bucket_public_access_block" "cloudfront_logs" {

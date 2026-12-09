@@ -30,6 +30,7 @@ resource "aws_cloudfront_distribution" "cine_cdn" {
 
   depends_on = [
     aws_s3_bucket_ownership_controls.cloudfront_logs,
+    aws_s3_bucket_acl.cloudfront_logs,
     aws_s3_bucket_public_access_block.cloudfront_logs,
     aws_s3_bucket_server_side_encryption_configuration.cloudfront_logs
   ]

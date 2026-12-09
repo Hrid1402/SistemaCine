@@ -16,6 +16,11 @@ resource "aws_s3_bucket_versioning" "posters_versioning" {
   }
 }
 
+resource "aws_s3_bucket_notification" "posters_notifications" {
+  bucket      = aws_s3_bucket.posters.id
+  eventbridge = true
+}
+
 resource "aws_s3_bucket_lifecycle_configuration" "posters_lifecycle" {
   bucket = aws_s3_bucket.posters.id
 

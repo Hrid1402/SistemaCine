@@ -92,17 +92,18 @@ resource "aws_lambda_function" "get_billboard" {
 }
 
 resource "aws_lambda_function" "book_seat" {
-  filename               = data.archive_file.lambda_zip.output_path
-  function_name          = "cine-book-seat"
-  role                   = aws_iam_role.lambda_book_seat.arn
-  handler                = "book_seat.lambda_handler"
-  runtime                = "python3.11"
-  source_code_hash       = data.archive_file.lambda_zip.output_base64sha256
-  layers                 = [aws_lambda_layer_version.psycopg2_layer.arn]
-  timeout                = 15
-  memory_size            = 256
-  kms_key_arn            = aws_kms_key.main.arn
-  code_signing_config_arn = aws_lambda_code_signing_config.main.arn
+  filename                       = data.archive_file.lambda_zip.output_path
+  function_name                  = "cine-book-seat"
+  role                           = aws_iam_role.lambda_book_seat.arn
+  handler                        = "book_seat.lambda_handler"
+  runtime                        = "python3.11"
+  source_code_hash               = data.archive_file.lambda_zip.output_base64sha256
+  layers                         = [aws_lambda_layer_version.psycopg2_layer.arn]
+  timeout                        = 15
+  memory_size                    = 256
+  reserved_concurrent_executions = 20
+  kms_key_arn                    = aws_kms_key.main.arn
+  code_signing_config_arn        = aws_lambda_code_signing_config.main.arn
 
   dead_letter_config {
     target_arn = aws_sqs_queue.book_seat_dlq.arn

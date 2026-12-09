@@ -1,7 +1,16 @@
-name: Despliegue Terraform Dev
+name: Despliegue Terraform
 
 on:
   workflow_dispatch:
+    inputs:
+      environment:
+        description: "Entorno de despliegue"
+        required: true
+        default: "prod"
+        type: choice
+        options:
+          - prod
+          - dev
 
 permissions:
   id-token: write
@@ -9,12 +18,13 @@ permissions:
 
 jobs:
   deploy:
-    name: Terraform Apply (dev)
+    name: Terraform Apply (${{ inputs.environment || 'prod' }})
     runs-on: ubuntu-latest
     environment: dev
 
     env:
       TF_VAR_aws_region: "sa-east-1"
+      TF_VAR_environment: ${{ inputs.environment || 'prod' }}
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       TF_VAR_cloudflare_zone_id: ${{ secrets.CLOUDFLARE_ZONE_ID }}
 

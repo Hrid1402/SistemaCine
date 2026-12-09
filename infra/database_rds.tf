@@ -38,6 +38,7 @@ resource "aws_db_instance" "postgres" {
   max_allocated_storage   = 100
   engine                  = "postgres"
   engine_version          = "16"
+  auto_minor_version_upgrade = true
   instance_class          = "db.t3.micro"
   db_name                 = "cinemadb"
   username                = var.db_username

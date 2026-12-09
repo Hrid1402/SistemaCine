@@ -46,6 +46,12 @@ resource "aws_db_parameter_group" "postgres_params" {
     name  = "log_min_duration_statement"
     value = "1000"
   }
+
+  parameter {
+    name         = "rds.force_ssl"
+    value        = "1"
+    apply_method = "pending-reboot"
+  }
 }
 
 resource "aws_db_instance" "postgres" {

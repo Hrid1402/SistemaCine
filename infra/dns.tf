@@ -19,6 +19,16 @@ resource "aws_route53_zone" "main" {
   name = var.domain_name
 }
 
+//Delegacion automatica de los 4 NS de Route 53 en Cloudflare
+resource "cloudflare_record" "route53_ns" {
+  count   = var.cloudflare_zone_id != "" ? 4 : 0
+  zone_id = var.cloudflare_zone_id
+  name    = var.domain_name
+  type    = "NS"
+  content = aws_route53_zone.main.name_servers[count.index]
+  ttl     = 60
+}
+
 resource "aws_cloudwatch_log_group" "route53_query_logs" {
   provider          = aws.dr
   name              = "/aws/route53/${var.domain_name}"
@@ -66,6 +76,7 @@ resource "aws_acm_certificate_validation" "cert" {
   provider                = aws.dr
   certificate_arn         = aws_acm_certificate.cert.arn
   validation_record_fqdns = [aws_route53_record.cert_validation.fqdn]
+  depends_on              = [cloudflare_record.route53_ns]
 }
 
 //Health Check Route 53

@@ -80,3 +80,9 @@ variable "domain_name" {
   description = "Dominio principal"
   default     = "cinemaspot.hserver.uk"
 }
+
+variable "cloudflare_zone_id" {
+  type        = string
+  description = "Zone ID de Cloudflare para delegar los NS de Route 53 (dejar vacio para omitir)"
+  default     = ""
+}

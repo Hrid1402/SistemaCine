@@ -19,6 +19,7 @@ resource "aws_kms_alias" "main" {
 
 //Secrets Manager
 resource "aws_secretsmanager_secret" "db_secret" {
+  #checkov:skip=CKV2_AWS_57:Rotacion automatica requiere Lambda dedicada en VPC y coordinacion con RDS Proxy; fuera de alcance del PMV
   name                    = "${var.project_name}-db-credentials"
   description             = "Credenciales de conexion hacia las bases de datos"
   kms_key_id              = aws_kms_key.main.key_id

@@ -15,6 +15,7 @@ data "aws_cloudfront_response_headers_policy" "security_headers" {
 resource "aws_cloudfront_distribution" "cine_cdn" {
   #checkov:skip=CKV2_AWS_47:cine_waf ya incluye AWSManagedRulesKnownBadInputsRuleSet (Checkov no resuelve el cruce con provider aws.dr)
   #checkov:skip=CKV2_AWS_32:Ya usa Managed-SecurityHeadersPolicy mediante data source (Checkov no resuelve el ID estaticamente)
+  #checkov:skip=CKV_AWS_310:Origin Failover requiere duplicar el bucket S3 y OAC en otra region; S3 + cache en borde cubre la disponibilidad del PMV
   enabled             = true
   is_ipv6_enabled     = true
   comment             = "CDN SistemaCine - ${var.environment}"

@@ -5,3 +5,7 @@ skip-check:
   - CKV2_AWS_5  # Falso positivo: rds_proxy_sg si esta adjunto a aws_db_proxy.postgres_proxy
   - CKV2_AWS_47 # Falso positivo: cine_waf ya incluye AWSManagedRulesKnownBadInputsRuleSet
   - CKV2_AWS_32 # Falso positivo: cine_cdn ya usa Managed-SecurityHeadersPolicy via data source
+  - CKV2_AWS_38 # DNSSEC en subdominio delegado desde Cloudflare rompe resolucion sin registro DS sincronizado
+  - CKV2_AWS_57 # Rotacion automatica de Secrets Manager requiere Lambda dedicada fuera de alcance del PMV
+  - CKV_AWS_144 # CRR en S3 duplica almacenamiento y costos; ya cuenta con versionado y CloudFront
+  - CKV_AWS_310 # Origin Failover en CloudFront requiere segundo bucket origen replicado

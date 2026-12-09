@@ -1,5 +1,6 @@
 //S3 Bucket
 resource "aws_s3_bucket" "posters" {
+  #checkov:skip=CKV_AWS_144:Ya tiene versionado y cache en CloudFront; replicacion cross-region duplica bucket y costos del PMV
   bucket        = var.s3_bucket_name
   force_destroy = true
 

@@ -15,6 +15,7 @@ resource "aws_acm_certificate" "cert" {
 
 //Zona host en Route 53
 resource "aws_route53_zone" "main" {
+  #checkov:skip=CKV2_AWS_38:Subdominio delegado desde Cloudflare; activar DNSSEC sin DS sincronizado en cada apply/destroy rompe la resolucion DNS
   name = var.domain_name
 }
 

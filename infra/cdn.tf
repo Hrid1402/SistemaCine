@@ -13,6 +13,7 @@ resource "aws_cloudfront_distribution" "cine_cdn" {
   is_ipv6_enabled     = true
   comment             = "CDN SistemaCine - ${var.environment}"
   default_root_object = ""
+  aliases             = [var.domain_name]
 
   //Asociar WAFv2 a Cloudfront
   web_acl_id = aws_wafv2_web_acl.cine_waf.arn
@@ -79,7 +80,9 @@ resource "aws_cloudfront_distribution" "cine_cdn" {
   }
 
   viewer_certificate {
-    cloudfront_default_certificate = true
+    acm_certificate_arn      = aws_acm_certificate_validation.cert.certificate_arn
+    ssl_support_method       = "sni-only"
+    minimum_protocol_version = "TLSv1.2_2021"
   }
 }
 

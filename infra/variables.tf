@@ -43,5 +43,5 @@ variable "environment" {
 variable "domain_name" {
   type        = string
   description = "Dominio principal"
-  default     = "cinespot.com"
+  default     = "cinemaspot.hserver.uk"
 }

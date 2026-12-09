@@ -23,6 +23,10 @@ resource "aws_lambda_function" "init_db" {
   timeout          = 30
   memory_size      = 256
 
+  dead_letter_config {
+    target_arn = aws_sqs_queue.init_db_dlq.arn
+  }
+
   # Integración con la Red Privada (VPC)
   vpc_config {
     subnet_ids         = [aws_subnet.privada_az1.id, aws_subnet.privada_az2.id]

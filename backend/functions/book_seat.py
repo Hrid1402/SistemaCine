@@ -1,4 +1,5 @@
 import os
+import time
 import boto3
 import json
 import psycopg2
@@ -71,12 +72,57 @@ def parse_and_validate_seat_matrix(body, max_rows=15, max_cols=20):
     seat_id = f"{row_letter}-{columna}"
     return fila, columna, seat_id, None
 
+def cancel_reservation(body, user_id):
+    showtime_id = body.get('showtime_id') or body.get('show_id')
+    seat_id = body.get('seat_id')
+
+    if not showtime_id or not seat_id:
+        return {
+            "statusCode": 400,
+            "headers": {"Content-Type": "application/json"},
+            "body": json.dumps({"error": "Faltan showtime_id y seat_id para cancelar la reserva."})
+        }
+
+    resp = table.get_item(Key={'showtime_id': str(showtime_id), 'seat_id': str(seat_id)})
+    item = resp.get('Item')
+    if not item:
+        return {
+            "statusCode": 404,
+            "headers": {"Content-Type": "application/json"},
+            "body": json.dumps({"error": f"No existe reserva para el asiento '{seat_id}'."})
+        }
+
+    if user_id and item.get('user_id') and item.get('user_id') != user_id:
+        return {
+            "statusCode": 403,
+            "headers": {"Content-Type": "application/json"},
+            "body": json.dumps({"error": "No puedes cancelar una reserva perteneciente a otro usuario."})
+        }
+
+    if item.get('status') == 'PAID':
+        return {
+            "statusCode": 409,
+            "headers": {"Content-Type": "application/json"},
+            "body": json.dumps({"error": "No se puede cancelar un asiento que ya fue pagado."})
+        }
+
+    table.delete_item(Key={'showtime_id': str(showtime_id), 'seat_id': str(seat_id)})
+    return {
+        "statusCode": 200,
+        "headers": {"Content-Type": "application/json"},
+        "body": json.dumps({"message": f"Reserva del asiento {seat_id} cancelada."})
+    }
+
 def lambda_handler(event, context):
     try:
         claims = event.get('requestContext', {}).get('authorizer', {}).get('jwt', {}).get('claims', {})
         user_id = claims.get('email') or claims.get('username') or claims.get('sub')
 
         body = json.loads(event.get('body', '{}')) if isinstance(event.get('body'), str) else (event.get('body') or {})
+
+        http_method = event.get('requestContext', {}).get('http', {}).get('method', 'POST')
+        if http_method == 'DELETE':
+            return cancel_reservation(body, user_id)
 
         if not user_id:
             user_id = body.get('user_id', 'guest_user')
@@ -126,7 +172,9 @@ def lambda_handler(event, context):
         price = movie_info["price"]
         room = movie_info["room"]
 
-        # Bloqueo atómico del asiento en DynamoDB
+        # Bloqueo atómico del asiento en DynamoDB con TTL de 10 minutos (600s)
+        now = int(time.time())
+        expires_at = now + 600
         seat_key = f"{showtime_id}#F{fila}C{columna}"
         try:
             table.put_item(
@@ -140,9 +188,12 @@ def lambda_handler(event, context):
                     'user_id': user_id,
                     'movie_title': title,
                     'amount': Decimal(str(price)),
-                    'status': 'PENDING_PAYMENT'
+                    'status': 'PENDING_PAYMENT',
+                    'ttl': Decimal(str(expires_at))
                 },
-                ConditionExpression='attribute_not_exists(showtime_id) AND attribute_not_exists(seat_id)'
+                ConditionExpression='attribute_not_exists(seat_id) OR (#st = :pending AND #ttl < :now)',
+                ExpressionAttributeNames={'#st': 'status', '#ttl': 'ttl'},
+                ExpressionAttributeValues={':pending': 'PENDING_PAYMENT', ':now': Decimal(str(now))}
             )
         except ClientError as e:
             if e.response['Error']['Code'] == 'ConditionalCheckFailedException':
@@ -182,7 +233,8 @@ def lambda_handler(event, context):
                 "room": room,
                 "amount_to_pay": float(price),
                 "user": user_id,
-                "status": "PENDING_PAYMENT"
+                "status": "PENDING_PAYMENT",
+                "expires_at": expires_at
             }, default=str)
         }
     except Exception as e:

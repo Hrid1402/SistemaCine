@@ -83,7 +83,7 @@ resource "aws_db_instance" "postgres" {
   skip_final_snapshot                   = true
   storage_encrypted                     = true
   kms_key_id                            = aws_kms_key.main.arn
-  backup_retention_period               = local.cfg.rds_backup_retention
+  backup_retention_period = var.environment == "prod" ? 7 : 1
 
   tags = {
     Name = "${var.project_name}-postgres-instance"

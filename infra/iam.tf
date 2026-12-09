@@ -100,6 +100,11 @@ resource "aws_iam_role_policy_attachment" "process_payment_basic" {
   policy_arn = "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
 }
 
+resource "aws_iam_role_policy_attachment" "get_billboard_xray" {
+  role       = aws_iam_role.lambda_get_billboard.name
+  policy_arn = "arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess"
+}
+
 resource "aws_iam_role_policy_attachment" "process_payment_secrets" {
   role       = aws_iam_role.lambda_process_payment.name
   policy_arn = aws_iam_policy.db_secrets_policy.arn
@@ -353,4 +358,211 @@ resource "aws_iam_role_policy_attachment" "manage_admin_vpc" {
 resource "aws_iam_role_policy_attachment" "book_seat_vpc" {
   role       = aws_iam_role.lambda_book_seat.name
   policy_arn = "arn:aws:iam::aws:policy/service-role/AWSLambdaVPCAccessExecutionRole"
+}
+
+resource "aws_iam_policy" "process_payment_dlq_policy" {
+  name        = "${var.project_name}-process-payment-dlq-policy"
+  description = "Permite a process_payment Lambda enviar eventos fallidos a su DLQ SQS cifrada con KMS"
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect   = "Allow"
+        Action   = ["sqs:SendMessage"]
+        Resource = aws_sqs_queue.process_payment_dlq.arn
+      },
+      {
+        Effect   = "Allow"
+        Action   = ["kms:GenerateDataKey", "kms:Decrypt"]
+        Resource = aws_kms_key.main.arn
+      }
+    ]
+  })
+}
+
+resource "aws_iam_role_policy_attachment" "process_payment_dlq" {
+  role       = aws_iam_role.lambda_process_payment.name
+  policy_arn = aws_iam_policy.process_payment_dlq_policy.arn
+}
+
+resource "aws_sqs_queue" "book_seat_dlq" {
+  name                              = "${var.project_name}-book-seat-dlq"
+  message_retention_seconds         = 1209600
+  kms_master_key_id                 = aws_kms_key.main.key_id
+  kms_data_key_reuse_period_seconds = 300
+
+  tags = {
+    Name = "${var.project_name}-book-seat-dlq"
+  }
+}
+
+resource "aws_iam_policy" "book_seat_dlq_policy" {
+  name        = "${var.project_name}-book-seat-dlq-policy"
+  description = "Permite a book_seat Lambda enviar eventos fallidos a su DLQ SQS cifrada con KMS"
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect   = "Allow"
+        Action   = ["sqs:SendMessage"]
+        Resource = aws_sqs_queue.book_seat_dlq.arn
+      },
+      {
+        Effect   = "Allow"
+        Action   = ["kms:GenerateDataKey", "kms:Decrypt"]
+        Resource = aws_kms_key.main.arn
+      }
+    ]
+  })
+}
+
+resource "aws_iam_role_policy_attachment" "book_seat_dlq" {
+  role       = aws_iam_role.lambda_book_seat.name
+  policy_arn = aws_iam_policy.book_seat_dlq_policy.arn
+}
+
+resource "aws_iam_role_policy_attachment" "book_seat_xray" {
+  role       = aws_iam_role.lambda_book_seat.name
+  policy_arn = "arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess"
+}
+
+resource "aws_sqs_queue" "init_db_dlq" {
+  name                              = "${var.project_name}-init-db-dlq"
+  message_retention_seconds         = 1209600
+  kms_master_key_id                 = aws_kms_key.main.key_id
+  kms_data_key_reuse_period_seconds = 300
+
+  tags = {
+    Name = "${var.project_name}-init-db-dlq"
+  }
+}
+
+resource "aws_iam_policy" "init_db_dlq_policy" {
+  name        = "${var.project_name}-init-db-dlq-policy"
+  description = "Permite a init_db Lambda enviar eventos fallidos a su DLQ SQS cifrada con KMS"
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect   = "Allow"
+        Action   = ["sqs:SendMessage"]
+        Resource = aws_sqs_queue.init_db_dlq.arn
+      },
+      {
+        Effect   = "Allow"
+        Action   = ["kms:GenerateDataKey", "kms:Decrypt"]
+        Resource = aws_kms_key.main.arn
+      }
+    ]
+  })
+}
+
+resource "aws_iam_role_policy_attachment" "init_db_dlq" {
+  role       = aws_iam_role.lambda_init_db.name
+  policy_arn = aws_iam_policy.init_db_dlq_policy.arn
+}
+
+resource "aws_iam_role_policy_attachment" "init_db_xray" {
+  role       = aws_iam_role.lambda_init_db.name
+  policy_arn = "arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess"
+}
+
+resource "aws_sqs_queue" "get_billboard_dlq" {
+  name                              = "${var.project_name}-get-billboard-dlq"
+  message_retention_seconds         = 1209600
+  kms_master_key_id                 = aws_kms_key.main.key_id
+  kms_data_key_reuse_period_seconds = 300
+
+  tags = {
+    Name = "${var.project_name}-get-billboard-dlq"
+  }
+}
+
+resource "aws_iam_policy" "get_billboard_dlq_policy" {
+  name        = "${var.project_name}-get-billboard-dlq-policy"
+  description = "Permite a get_billboard Lambda enviar eventos fallidos a su DLQ SQS cifrada con KMS"
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect   = "Allow"
+        Action   = ["sqs:SendMessage"]
+        Resource = aws_sqs_queue.get_billboard_dlq.arn
+      },
+      {
+        Effect   = "Allow"
+        Action   = ["kms:GenerateDataKey", "kms:Decrypt"]
+        Resource = aws_kms_key.main.arn
+      }
+    ]
+  })
+}
+
+resource "aws_iam_role_policy_attachment" "get_billboard_dlq" {
+  role       = aws_iam_role.lambda_get_billboard.name
+  policy_arn = aws_iam_policy.get_billboard_dlq_policy.arn
+}
+
+resource "aws_sqs_queue" "manage_admin_dlq" {
+  name                              = "${var.project_name}-manage-admin-dlq"
+  message_retention_seconds         = 1209600
+  kms_master_key_id                 = aws_kms_key.main.key_id
+  kms_data_key_reuse_period_seconds = 300
+
+  tags = {
+    Name = "${var.project_name}-manage-admin-dlq"
+  }
+}
+
+resource "aws_iam_policy" "manage_admin_dlq_policy" {
+  name        = "${var.project_name}-manage-admin-dlq-policy"
+  description = "Permite a manage_admin Lambda enviar eventos fallidos a su DLQ SQS cifrada con KMS"
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect   = "Allow"
+        Action   = ["sqs:SendMessage"]
+        Resource = aws_sqs_queue.manage_admin_dlq.arn
+      },
+      {
+        Effect   = "Allow"
+        Action   = ["kms:GenerateDataKey", "kms:Decrypt"]
+        Resource = aws_kms_key.main.arn
+      }
+    ]
+  })
+}
+
+resource "aws_iam_role_policy_attachment" "manage_admin_dlq" {
+  role       = aws_iam_role.lambda_manage_admin.name
+  policy_arn = aws_iam_policy.manage_admin_dlq_policy.arn
+}
+
+resource "aws_iam_role_policy_attachment" "manage_admin_xray" {
+  role       = aws_iam_role.lambda_manage_admin.name
+  policy_arn = "arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess"
+}
+
+resource "aws_iam_role" "rds_enhanced_monitoring" {
+  name = "${var.project_name}-rds-enhanced-monitoring-role"
+
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Action    = "sts:AssumeRole"
+      Effect    = "Allow"
+      Principal = { Service = "monitoring.rds.amazonaws.com" }
+    }]
+  })
+}
+
+resource "aws_iam_role_policy_attachment" "rds_enhanced_monitoring" {
+  role       = aws_iam_role.rds_enhanced_monitoring.name
+  policy_arn = "arn:aws:iam::aws:policy/service-role/AmazonRDSEnhancedMonitoringRole"
 }

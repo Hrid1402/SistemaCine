@@ -1,21 +1,25 @@
 resource "aws_cloudwatch_log_group" "cartelera" {
   name              = "/aws/lambda/cine-get-billboard"
   retention_in_days = local.cfg.log_retention_days
+  kms_key_id        = aws_kms_key.main.arn
 }
 
 resource "aws_cloudwatch_log_group" "reservar" {
   name              = "/aws/lambda/cine-book-seat"
   retention_in_days = local.cfg.log_retention_days
+  kms_key_id        = aws_kms_key.main.arn
 }
 
 resource "aws_cloudwatch_log_group" "pagar" {
   name              = "/aws/lambda/cine-process-payment"
   retention_in_days = local.cfg.log_retention_days
+  kms_key_id        = aws_kms_key.main.arn
 }
 
 resource "aws_cloudwatch_log_group" "init_db" {
   name              = "/aws/lambda/cine-init-db"
   retention_in_days = local.cfg.log_retention_days
+  kms_key_id        = aws_kms_key.main.arn
 }
 
 resource "aws_cloudwatch_metric_alarm" "lambda_errors" {
@@ -222,6 +226,7 @@ resource "aws_cloudwatch_metric_alarm" "dlq_messages_alarm" {
 resource "aws_cloudwatch_log_group" "admin" {
   name              = "/aws/lambda/cine-manage-admin"
   retention_in_days = local.cfg.log_retention_days
+  kms_key_id        = aws_kms_key.main.arn
 }
 
 

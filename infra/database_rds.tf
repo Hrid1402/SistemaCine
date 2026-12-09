@@ -39,6 +39,7 @@ resource "aws_db_instance" "postgres" {
   engine                  = "postgres"
   engine_version          = "16"
   auto_minor_version_upgrade = true
+  deletion_protection      = true
   instance_class          = "db.t3.micro"
   db_name                 = "cinemadb"
   username                = var.db_username

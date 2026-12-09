@@ -21,6 +21,7 @@ resource "aws_security_group" "rds_sg" {
   }
 
   egress {
+    description = "Permitir trafico saliente necesario desde la instancia de base de datos"
     from_port   = 0
     to_port     = 0
     protocol    = "-1"

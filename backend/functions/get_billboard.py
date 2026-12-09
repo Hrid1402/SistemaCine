@@ -1,5 +1,6 @@
 import os
 import time
+import hashlib
 import boto3
 import json
 import psycopg2
@@ -116,9 +117,11 @@ def lambda_handler(event, context):
                     continue
                 f = int(item.get('fila', 0))
                 c = int(item.get('columna', 0))
+                uid = str(item.get('user_id', ''))
                 seats_status_map[(f, c)] = {
                     'status': st,
-                    'expires_at': int(ttl_val) if (st == 'PENDING_PAYMENT' and ttl_val) else None
+                    'expires_at': int(ttl_val) if (st == 'PENDING_PAYMENT' and ttl_val) else None,
+                    'owner_hash': hashlib.sha256(uid.encode()).hexdigest()[:12] if (st == 'PENDING_PAYMENT' and uid) else None
                 }
 
             total_rows = int(r[6]) if len(r) > 6 and r[6] else 15
@@ -165,6 +168,8 @@ def lambda_handler(event, context):
                         }
                         if seat_info and seat_info['expires_at']:
                             seat_obj["expires_at"] = seat_info['expires_at']
+                        if seat_info and seat_info.get('owner_hash'):
+                            seat_obj["owner_hash"] = seat_info['owner_hash']
 
                         row_seats.append(seat_obj)
                     room_matrix.append(row_seats)

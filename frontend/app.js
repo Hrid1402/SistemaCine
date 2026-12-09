@@ -5,12 +5,20 @@ const CLIENT_ID = cfg.cognitoClientId || "";
 
 let idToken = localStorage.getItem("cinespot_token") || "";
 let userEmail = localStorage.getItem("cinespot_email") || "";
+let currentUserHash = "";
 let movies = [];
 let selectedMovie = null;
 let selectedSeat = null;
 let pendingSeatId = null;
 let countdownTimer = null;
+let pollTimer = null;
 let isPreviewMode = false;
+
+async function computeUserHash(email) {
+  if (!email || !crypto.subtle) return "";
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(email));
+  return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 12);
+}
 
 const $ = (id) => document.getElementById(id);
 
@@ -172,9 +180,9 @@ function renderMovies() {
   });
 }
 
-async function openMovieSeats(movie, preserveSelection = false) {
+async function openMovieSeats(movie, preserveSelection = false, forceRefresh = false) {
   let detail = movie;
-  if (!isPreviewMode && !movie.room_matrix) {
+  if (!isPreviewMode && (forceRefresh || !movie.room_matrix)) {
     try {
       const res = await fetch(`${API_BASE}/api/cartelera/${movie.showtime_id}`);
       if (res.ok) detail = await res.json();
@@ -183,6 +191,11 @@ async function openMovieSeats(movie, preserveSelection = false) {
     }
   }
   selectMovie(detail, preserveSelection);
+  if (!pollTimer && !isPreviewMode) {
+    pollTimer = setInterval(() => {
+      if (selectedMovie) openMovieSeats(selectedMovie, true, true);
+    }, 5000);
+  }
 }
 
 function stopCountdown() {
@@ -286,8 +299,9 @@ function selectMovie(movie, preserveSelection = false) {
       btn.type = "button";
       btn.className = `seat ${s.estado}`;
       btn.textContent = s.nombre;
-      btn.disabled = s.estado !== "DISPONIBLE" && s.estado !== "PENDING_PAYMENT";
-      if (prevSeatName && s.nombre === prevSeatName && (s.estado === "DISPONIBLE" || s.estado === "PENDING_PAYMENT")) {
+      const isMine = s.estado === "PENDING_PAYMENT" && (!s.owner_hash || (currentUserHash && s.owner_hash === currentUserHash));
+      btn.disabled = s.estado !== "DISPONIBLE" && !isMine;
+      if (prevSeatName && s.nombre === prevSeatName && (s.estado === "DISPONIBLE" || isMine)) {
         btn.classList.add("selected");
         showSeatActions(s, movie);
       }
@@ -488,6 +502,26 @@ if (location.pathname.endsWith("admin.html") && !isUserAdmin()) {
   location.href = "index.html";
 }
 
+async function loadAdminCatalog() {
+  const movieSel = $("stMovieId");
+  const roomSel = $("stRoomId");
+  if (!movieSel || !roomSel) return;
+  try {
+    const res = await fetch(`${API_BASE}/api/admin`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${idToken}` },
+      body: JSON.stringify({ action: "list_catalog" })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || `Error ${res.status}`);
+
+    movieSel.innerHTML = data.movies.map((m) => `<option value="${m.id}">${m.title} (${m.duration_minutes} min)</option>`).join("") || '<option value="">Sin películas</option>';
+    roomSel.innerHTML = data.rooms.map((r) => `<option value="${r.id}">${r.name} (${r.total_rows}x${r.total_columns})</option>`).join("") || '<option value="">Sin salas</option>';
+  } catch (err) {
+    setMsg("adminMsg", err.message, true);
+  }
+}
+
 async function callAdmin(payload) {
   try {
     const res = await fetch(`${API_BASE}/api/admin`, {
@@ -498,6 +532,9 @@ async function callAdmin(payload) {
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || `Error ${res.status}`);
     setMsg("adminMsg", data.message);
+    if (payload.action === "create_room" || payload.action === "create_movie") {
+      await loadAdminCatalog();
+    }
   } catch (err) {
     setMsg("adminMsg", err.message, true);
   }
@@ -516,29 +553,69 @@ if ($("adminRoomForm")) {
 }
 
 if ($("adminMovieForm")) {
-  $("adminMovieForm").onsubmit = (e) => {
+  $("adminMovieForm").onsubmit = async (e) => {
     e.preventDefault();
-    callAdmin({
-      action: "create_movie",
-      title: $("movieTitle").value,
-      poster_key: $("moviePoster").value,
-      duration_minutes: Number($("movieDuration").value)
-    });
+    const fileInput = $("moviePosterFile");
+    const file = fileInput && fileInput.files[0];
+    if (!file) return setMsg("adminMsg", "Selecciona una imagen de póster.", true);
+
+    try {
+      setMsg("adminMsg", "Subiendo póster...");
+      const upRes = await fetch(`${API_BASE}/api/admin`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${idToken}` },
+        body: JSON.stringify({
+          action: "get_upload_url",
+          filename: file.name,
+          content_type: file.type || "image/jpeg"
+        })
+      });
+      const upData = await upRes.json();
+      if (!upRes.ok) throw new Error(upData.error || `Error ${upRes.status}`);
+
+      const putRes = await fetch(upData.upload_url, {
+        method: "PUT",
+        headers: { "Content-Type": file.type || "image/jpeg" },
+        body: file
+      });
+      if (!putRes.ok) throw new Error("No se pudo subir la imagen a S3.");
+
+      await callAdmin({
+        action: "create_movie",
+        title: $("movieTitle").value,
+        poster_key: upData.poster_key,
+        duration_minutes: Number($("movieDuration").value)
+      });
+    } catch (err) {
+      setMsg("adminMsg", err.message, true);
+    }
   };
 }
 
 if ($("adminShowtimeForm")) {
+  const stStart = $("stStart");
+  if (stStart && !stStart.value) {
+    stStart.value = "2026-12-10T20:00";
+  }
   $("adminShowtimeForm").onsubmit = (e) => {
     e.preventDefault();
+    const rawTime = $("stStart").value;
+    const formattedTime = rawTime.includes("T") ? `${rawTime.replace("T", " ")}:00` : rawTime;
     callAdmin({
       action: "create_showtime",
       movie_id: Number($("stMovieId").value),
       room_id: Number($("stRoomId").value),
       price: Number($("stPrice").value),
-      start_time: $("stStart").value
+      start_time: formattedTime
     });
   };
 }
 
-updateNavUI();
-loadBillboard();
+(async () => {
+  currentUserHash = await computeUserHash(userEmail);
+  updateNavUI();
+  loadBillboard();
+  if (location.pathname.endsWith("admin.html") && isUserAdmin()) {
+    loadAdminCatalog();
+  }
+})();

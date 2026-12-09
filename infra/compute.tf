@@ -166,6 +166,7 @@ resource "aws_lambda_function" "manage_admin" {
     variables = {
       DB_SECRET_NAME = aws_secretsmanager_secret.db_secret.name
       DB_HOST        = aws_db_proxy.postgres_proxy.endpoint
+      S3_BUCKET_NAME = aws_s3_bucket.posters.id
     }
   }
 

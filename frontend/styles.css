@@ -248,7 +248,8 @@ label {
   color: #3f3f46;
 }
 
-input {
+input,
+select {
   width: 100%;
   padding: 9px 11px;
   border: 1px solid #d4d4d8;
@@ -258,7 +259,8 @@ input {
   color: #18181b;
 }
 
-input:focus {
+input:focus,
+select:focus {
   outline: 2px solid #18181b;
   outline-offset: -1px;
 }

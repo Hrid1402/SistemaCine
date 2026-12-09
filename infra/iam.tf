@@ -133,6 +133,31 @@ resource "aws_iam_role_policy_attachment" "manage_admin_secrets" {
   policy_arn = aws_iam_policy.db_secrets_policy.arn
 }
 
+resource "aws_iam_policy" "s3_upload_policy" {
+  name        = "${var.project_name}-s3-upload-policy"
+  description = "Permite a manage_admin generar URLs prefirmadas para subir posters a S3"
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect   = "Allow"
+        Action   = ["s3:PutObject"]
+        Resource = "${aws_s3_bucket.posters.arn}/posters/*"
+      },
+      {
+        Effect   = "Allow"
+        Action   = ["kms:GenerateDataKey", "kms:Decrypt"]
+        Resource = aws_kms_key.main.arn
+      }
+    ]
+  })
+}
+
+resource "aws_iam_role_policy_attachment" "manage_admin_s3_upload" {
+  role       = aws_iam_role.lambda_manage_admin.name
+  policy_arn = aws_iam_policy.s3_upload_policy.arn
+}
+
 # Política compartida para DynamoDB (Crear, consultar y actualizar reservas)
 resource "aws_iam_policy" "dynamodb_put_policy" {
   name = "lambda-dynamodb-put-policy"

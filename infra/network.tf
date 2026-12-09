@@ -121,6 +121,7 @@ resource "aws_security_group" "vpce_sg" {
 }
 
 resource "aws_security_group" "rds_proxy_sg" {
+  #checkov:skip=CKV2_AWS_5:El SG si esta adjunto a aws_db_proxy.postgres_proxy en database_rds.tf
   name        = "${var.project_name}-rds-proxy-sg"
   description = "Security group para el proxy de bases de datos"
   vpc_id      = aws_vpc.main.id

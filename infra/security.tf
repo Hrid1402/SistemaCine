@@ -105,6 +105,9 @@ resource "aws_kms_alias" "dr" {
 
 //Key KMS
 data "aws_iam_policy_document" "kms_key_policy" {
+  #checkov:skip=CKV_AWS_109:En Key Policies de KMS AWS exige resources = ["*"], aplica solo a esta llave
+  #checkov:skip=CKV_AWS_111:El acceso root en Key Policies de KMS requiere kms:* sobre "*" para administrar la llave
+  #checkov:skip=CKV_AWS_356:Las politicas de KMS usan "*" por diseno de AWS y los servicios estan limitados por Condition
   statement {
     sid       = "EnableIAMUserPermissions"
     actions   = ["kms:*"]

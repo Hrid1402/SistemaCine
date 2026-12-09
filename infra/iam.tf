@@ -424,3 +424,40 @@ resource "aws_iam_role_policy_attachment" "init_db_dlq" {
   role       = aws_iam_role.lambda_init_db.name
   policy_arn = aws_iam_policy.init_db_dlq_policy.arn
 }
+
+resource "aws_sqs_queue" "get_billboard_dlq" {
+  name                              = "${var.project_name}-get-billboard-dlq"
+  message_retention_seconds         = 1209600
+  kms_master_key_id                 = aws_kms_key.main.key_id
+  kms_data_key_reuse_period_seconds = 300
+
+  tags = {
+    Name = "${var.project_name}-get-billboard-dlq"
+  }
+}
+
+resource "aws_iam_policy" "get_billboard_dlq_policy" {
+  name        = "${var.project_name}-get-billboard-dlq-policy"
+  description = "Permite a get_billboard Lambda enviar eventos fallidos a su DLQ SQS cifrada con KMS"
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect   = "Allow"
+        Action   = ["sqs:SendMessage"]
+        Resource = aws_sqs_queue.get_billboard_dlq.arn
+      },
+      {
+        Effect   = "Allow"
+        Action   = ["kms:GenerateDataKey", "kms:Decrypt"]
+        Resource = aws_kms_key.main.arn
+      }
+    ]
+  })
+}
+
+resource "aws_iam_role_policy_attachment" "get_billboard_dlq" {
+  role       = aws_iam_role.lambda_get_billboard.name
+  policy_arn = aws_iam_policy.get_billboard_dlq_policy.arn
+}

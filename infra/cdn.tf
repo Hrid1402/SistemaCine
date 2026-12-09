@@ -22,6 +22,18 @@ resource "aws_cloudfront_distribution" "cine_cdn" {
   default_root_object = "index.html"
   aliases             = [var.domain_name]
 
+    logging_config {
+    include_cookies = false
+    bucket          = aws_s3_bucket.cloudfront_logs.bucket_domain_name
+    prefix          = "cloudfront/"
+  }
+
+  depends_on = [
+    aws_s3_bucket_ownership_controls.cloudfront_logs,
+    aws_s3_bucket_public_access_block.cloudfront_logs,
+    aws_s3_bucket_server_side_encryption_configuration.cloudfront_logs
+  ]
+
   //Asociar WAFv2 a Cloudfront
   web_acl_id = aws_wafv2_web_acl.cine_waf.arn
 

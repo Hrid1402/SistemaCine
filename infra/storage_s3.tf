@@ -230,3 +230,74 @@ resource "aws_s3_bucket_logging" "posters_logging" {
     aws_s3_bucket_server_side_encryption_configuration.access_logs
   ]
 }
+
+// Bucket de logs de CloudFront
+resource "aws_s3_bucket" "cloudfront_logs" {
+  #checkov:skip=CKV_AWS_18:Bucket exclusivo de logs para evitar registros recursivos
+  #checkov:skip=CKV_AWS_145:Se utiliza cifrado SSE-S3 para los logs
+  #checkov:skip=CKV2_AWS_62:Bucket exclusivo para almacenar logs
+
+  bucket_prefix = "${var.project_name}-${var.environment}-cdn-logs-"
+
+  tags = {
+    Name = "${var.project_name}-cloudfront-logs"
+  }
+}
+
+resource "aws_s3_bucket_ownership_controls" "cloudfront_logs" {
+  #checkov:skip=CKV2_AWS_65:CloudFront Legacy Logging requiere ACL habilitadas en el bucket de destino
+  bucket = aws_s3_bucket.cloudfront_logs.id
+
+  rule {
+    object_ownership = "BucketOwnerPreferred"
+  }
+}
+
+resource "aws_s3_bucket_public_access_block" "cloudfront_logs" {
+  bucket                  = aws_s3_bucket.cloudfront_logs.id
+  block_public_acls       = true
+  block_public_policy     = true
+  ignore_public_acls      = true
+  restrict_public_buckets = true
+}
+
+resource "aws_s3_bucket_versioning" "cloudfront_logs" {
+  bucket = aws_s3_bucket.cloudfront_logs.id
+
+  versioning_configuration {
+    status = "Enabled"
+  }
+}
+
+resource "aws_s3_bucket_server_side_encryption_configuration" "cloudfront_logs" {
+  bucket = aws_s3_bucket.cloudfront_logs.id
+
+  rule {
+    apply_server_side_encryption_by_default {
+      sse_algorithm = "AES256"
+    }
+  }
+}
+
+resource "aws_s3_bucket_lifecycle_configuration" "cloudfront_logs" {
+  bucket = aws_s3_bucket.cloudfront_logs.id
+
+  rule {
+    id     = "limpiar-logs-cloudfront"
+    status = "Enabled"
+
+    filter {}
+
+    expiration {
+      days = 30
+    }
+
+    noncurrent_version_expiration {
+      noncurrent_days = 30
+    }
+
+    abort_incomplete_multipart_upload {
+      days_after_initiation = 7
+    }
+  }
+}

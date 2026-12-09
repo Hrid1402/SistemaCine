@@ -113,6 +113,10 @@ resource "aws_lambda_function" "process_payment" {
   timeout          = 15
   memory_size      = 256
 
+  tracing_config {
+    mode = "Active"
+  }
+  
   # Integración con la Red Privada (VPC)
   vpc_config {
     subnet_ids         = [aws_subnet.privada_az1.id, aws_subnet.privada_az2.id]

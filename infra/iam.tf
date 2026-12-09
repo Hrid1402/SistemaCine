@@ -350,3 +350,40 @@ resource "aws_iam_role_policy_attachment" "process_payment_dlq" {
   role       = aws_iam_role.lambda_process_payment.name
   policy_arn = aws_iam_policy.process_payment_dlq_policy.arn
 }
+
+resource "aws_sqs_queue" "book_seat_dlq" {
+  name                              = "${var.project_name}-book-seat-dlq"
+  message_retention_seconds         = 1209600
+  kms_master_key_id                 = aws_kms_key.main.key_id
+  kms_data_key_reuse_period_seconds = 300
+
+  tags = {
+    Name = "${var.project_name}-book-seat-dlq"
+  }
+}
+
+resource "aws_iam_policy" "book_seat_dlq_policy" {
+  name        = "${var.project_name}-book-seat-dlq-policy"
+  description = "Permite a book_seat Lambda enviar eventos fallidos a su DLQ SQS cifrada con KMS"
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect   = "Allow"
+        Action   = ["sqs:SendMessage"]
+        Resource = aws_sqs_queue.book_seat_dlq.arn
+      },
+      {
+        Effect   = "Allow"
+        Action   = ["kms:GenerateDataKey", "kms:Decrypt"]
+        Resource = aws_kms_key.main.arn
+      }
+    ]
+  })
+}
+
+resource "aws_iam_role_policy_attachment" "book_seat_dlq" {
+  role       = aws_iam_role.lambda_book_seat.name
+  policy_arn = aws_iam_policy.book_seat_dlq_policy.arn
+}

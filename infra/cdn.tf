@@ -12,7 +12,7 @@ resource "aws_cloudfront_distribution" "cine_cdn" {
   enabled             = true
   is_ipv6_enabled     = true
   comment             = "CDN SistemaCine - ${var.environment}"
-  default_root_object = ""
+  default_root_object = "index.html"
   aliases             = [var.domain_name]
 
   //Asociar WAFv2 a Cloudfront
@@ -38,19 +38,44 @@ resource "aws_cloudfront_distribution" "cine_cdn" {
     }
   }
 
-  //Comportamiento por Defecto API Gateway
+  //Comportamiento por Defecto: Frontend estático en S3
   default_cache_behavior {
+    target_origin_id       = "S3Origin"
+    viewer_protocol_policy = "redirect-to-https"
+    allowed_methods        = ["GET", "HEAD", "OPTIONS"]
+    cached_methods         = ["GET", "HEAD"]
+
+    forwarded_values {
+      query_string = false
+      cookies {
+        forward = "none"
+      }
+    }
+
+    min_ttl     = 0
+    default_ttl = 300
+    max_ttl     = 3600
+  }
+
+  //Comportamiento para rutas de API Gateway (/api/* sin caché)
+  ordered_cache_behavior {
+    path_pattern           = "/api/*"
     target_origin_id       = "ApiGatewayOrigin"
     viewer_protocol_policy = "redirect-to-https"
     allowed_methods        = ["DELETE", "GET", "HEAD", "OPTIONS", "PATCH", "POST", "PUT"]
     cached_methods         = ["GET", "HEAD"]
-    # Deshabilitar caché
+
     forwarded_values {
       query_string = true
+      headers      = ["Authorization"]
       cookies {
         forward = "all"
       }
     }
+
+    min_ttl     = 0
+    default_ttl = 0
+    max_ttl     = 0
   }
 
   //Comportamiento ordenado para imágenes S3

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CinemaSpot</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a href="index.html" class="brand">CinemaSpot</a>
+    <nav class="nav-actions">
+      <span id="userEmail" class="user-email hidden"></span>
+      <a id="navAdmin" href="admin.html" class="nav-link hidden">Administración</a>
+      <a id="navLogin" href="login.html" class="btn btn-outline">Iniciar sesión</a>
+      <button id="btnLogout" class="btn btn-outline hidden" type="button">Salir</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <h1 class="section-title">Cartelera</h1>
+    <div id="moviesGrid" class="movies-grid"></div>
+
+    <section id="seatSection" class="card hidden" style="margin-top: 28px;">
+      <div class="seat-header">
+        <div>
+          <h2 id="selectedMovieTitle" style="margin: 0; font-size: 18px;"></h2>
+          <span id="selectedMovieMeta" class="meta"></span>
+        </div>
+        <div class="legend">
+          <span><i class="dot free"></i>Disponible</span>
+          <span><i class="dot pending"></i>Pendiente</span>
+          <span><i class="dot paid"></i>Ocupado</span>
+        </div>
+      </div>
+
+      <div class="screen">PANTALLA</div>
+      <div id="seatMatrix" class="seat-matrix"></div>
+
+      <div id="actionBar" class="action-bar hidden">
+        <div class="meta">
+          Asiento: <strong id="selSeatLabel" style="color: #18181b;"></strong>
+          &nbsp;&middot;&nbsp;
+          Total: <strong style="color: #18181b;">$<span id="selSeatPrice"></span></strong>
+          <span id="countdownWrap" class="hidden">&nbsp;&middot;&nbsp;Tiempo restante: <strong id="countdownText" style="color: #b45309;">10:00</strong></span>
+        </div>
+        <div style="display: flex; gap: 8px; align-items: center;">
+          <span id="loginPrompt" class="meta hidden"><a href="login.html" style="color: #18181b; text-decoration: underline;">Inicia sesión</a> para poder reservar</span>
+          <button id="btnReserve" class="btn hidden" type="button">Reservar</button>
+          <button id="btnPay" class="btn btn-success hidden" type="button">Pagar</button>
+          <button id="btnCancel" class="btn btn-outline hidden" type="button">Cancelar reserva</button>
+        </div>
+      </div>
+      <p id="bookingMsg" class="msg"></p>
+    </section>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

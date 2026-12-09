@@ -45,6 +45,35 @@ resource "aws_s3_object" "sample_poster" {
   etag         = filemd5("${path.module}/../assets/posters/${each.value}")
 }
 
+//Frontend estatico en S3 (config.js se genera dinamicamente abajo)
+resource "aws_s3_object" "frontend_files" {
+  for_each = setsubtract(fileset("${path.module}/../frontend", "*"), ["config.js"])
+  bucket   = aws_s3_bucket.posters.id
+  key      = each.value
+  source   = "${path.module}/../frontend/${each.value}"
+  content_type = (
+    endswith(each.value, ".html") ? "text/html; charset=utf-8" :
+    endswith(each.value, ".css") ? "text/css; charset=utf-8" :
+    endswith(each.value, ".js") ? "application/javascript; charset=utf-8" :
+    "application/octet-stream"
+  )
+  etag = filemd5("${path.module}/../frontend/${each.value}")
+}
+
+//Configuracion dinamica del frontend (Cognito Client ID)
+resource "aws_s3_object" "frontend_config" {
+  bucket       = aws_s3_bucket.posters.id
+  key          = "config.js"
+  content_type = "application/javascript; charset=utf-8"
+  content = <<-EOT
+    window.CINESPOT_CONFIG = {
+      apiBaseUrl: "",
+      cognitoRegion: "${var.aws_region}",
+      cognitoClientId: "${aws_cognito_user_pool_client.cine_app.id}"
+    };
+  EOT
+}
+
 //OAC s3 
 data "aws_iam_policy_document" "s3_oac_policy" {
   statement {

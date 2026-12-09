@@ -7,6 +7,10 @@ resource "aws_cloudfront_origin_access_control" "s3_oac" {
   signing_protocol                  = "sigv4"
 }
 
+data "aws_cloudfront_response_headers_policy" "security_headers" {
+  name = "Managed-SecurityHeadersPolicy"
+}
+
 //Distribución Cloudfront
 resource "aws_cloudfront_distribution" "cine_cdn" {
   enabled             = true
@@ -40,10 +44,11 @@ resource "aws_cloudfront_distribution" "cine_cdn" {
 
   //Comportamiento por Defecto: Frontend estático en S3
   default_cache_behavior {
-    target_origin_id       = "S3Origin"
-    viewer_protocol_policy = "redirect-to-https"
-    allowed_methods        = ["GET", "HEAD", "OPTIONS"]
-    cached_methods         = ["GET", "HEAD"]
+    target_origin_id           = "S3Origin"
+    viewer_protocol_policy     = "redirect-to-https"
+    allowed_methods            = ["GET", "HEAD", "OPTIONS"]
+    cached_methods             = ["GET", "HEAD"]
+    response_headers_policy_id = data.aws_cloudfront_response_headers_policy.security_headers.id
 
     forwarded_values {
       query_string = false
@@ -80,11 +85,12 @@ resource "aws_cloudfront_distribution" "cine_cdn" {
 
   //Comportamiento ordenado para imágenes S3
   ordered_cache_behavior {
-    path_pattern           = "/posters/*"
-    target_origin_id       = "S3Origin"
-    viewer_protocol_policy = "redirect-to-https"
-    allowed_methods        = ["GET", "HEAD", "OPTIONS"]
-    cached_methods         = ["GET", "HEAD"]
+    path_pattern               = "/posters/*"
+    target_origin_id           = "S3Origin"
+    viewer_protocol_policy     = "redirect-to-https"
+    allowed_methods            = ["GET", "HEAD", "OPTIONS"]
+    cached_methods             = ["GET", "HEAD"]
+    response_headers_policy_id = data.aws_cloudfront_response_headers_policy.security_headers.id
 
     forwarded_values {
       query_string = false
@@ -163,6 +169,29 @@ resource "aws_wafv2_web_acl" "cine_waf" {
     visibility_config {
       cloudwatch_metrics_enabled = true
       metric_name                = "AWSManagedRulesCommonRuleSetMetric"
+      sampled_requests_enabled   = true
+    }
+  }
+
+  //Regla 3: Proteccion contra vulnerabilidades conocidas (Log4j2 / CVE)
+  rule {
+    name     = "AWSManagedRulesKnownBadInputsRuleSet"
+    priority = 3
+
+    override_action {
+      none {}
+    }
+
+    statement {
+      managed_rule_group_statement {
+        vendor_name = "AWS"
+        name        = "AWSManagedRulesKnownBadInputsRuleSet"
+      }
+    }
+
+    visibility_config {
+      cloudwatch_metrics_enabled = true
+      metric_name                = "AWSManagedRulesKnownBadInputsMetric"
       sampled_requests_enabled   = true
     }
   }

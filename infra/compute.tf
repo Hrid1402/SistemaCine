@@ -24,6 +24,7 @@ resource "aws_lambda_function" "init_db" {
   timeout                        = 60
   memory_size                    = 256
   reserved_concurrent_executions = 5
+  kms_key_arn                    = aws_kms_key.main.arn
 
   tracing_config {
     mode = "Active"
@@ -68,6 +69,7 @@ resource "aws_lambda_invocation" "init_db" {
 }
 
 resource "aws_lambda_function" "get_billboard" {
+  #checkov:skip=CKV_AWS_272:No se utiliza AWS Signer en entorno academico/laboratorio
   filename                       = data.archive_file.lambda_zip.output_path
   function_name                  = "cine-get-billboard"
   role                           = aws_iam_role.lambda_get_billboard.arn
@@ -78,6 +80,7 @@ resource "aws_lambda_function" "get_billboard" {
   timeout                        = 15
   memory_size                    = 256
   reserved_concurrent_executions = 20
+  kms_key_arn                    = aws_kms_key.main.arn
 
   tracing_config {
     mode = "Active"
@@ -187,6 +190,7 @@ resource "aws_lambda_function" "process_payment" {
 
 # Función Lambda para Administración (manage_admin)
 resource "aws_lambda_function" "manage_admin" {
+  #checkov:skip=CKV_AWS_272:No se utiliza AWS Signer en entorno academico/laboratorio
   filename                       = data.archive_file.lambda_zip.output_path
   function_name                  = "cine-manage-admin"
   role                           = aws_iam_role.lambda_manage_admin.arn
@@ -197,6 +201,7 @@ resource "aws_lambda_function" "manage_admin" {
   timeout                        = 15
   memory_size                    = 256
   reserved_concurrent_executions = 10
+  kms_key_arn                    = aws_kms_key.main.arn
 
   tracing_config {
     mode = "Active"

@@ -11,6 +11,15 @@ resource "aws_vpc" "main" {
   }
 }
 
+resource "aws_default_security_group" "default" {
+  vpc_id = aws_vpc.main.id
+
+  tags = {
+    Name        = "${var.project_name}-default-sg-restricted"
+    Environment = var.environment
+  }
+}
+
 # Subredes Privadas
 resource "aws_subnet" "privada_az1" {
   vpc_id            = aws_vpc.main.id
@@ -63,11 +72,27 @@ resource "aws_security_group" "lambda_vpc_sg" {
   vpc_id      = aws_vpc.main.id
 
   egress {
-    description = "Permitir trafico saliente hacia los endpoints y red interna"
-    from_port   = 0
-    to_port     = 0
-    protocol    = "-1"
-    cidr_blocks = ["0.0.0.0/0"]
+    description = "Permitir PostgreSQL interno hacia RDS y RDS Proxy"
+    from_port   = 5432
+    to_port     = 5432
+    protocol    = "tcp"
+    cidr_blocks = ["10.0.0.0/16"]
+  }
+
+  egress {
+    description = "Permitir HTTPS interno hacia Interface VPC Endpoints"
+    from_port   = 443
+    to_port     = 443
+    protocol    = "tcp"
+    cidr_blocks = ["10.0.0.0/16"]
+  }
+
+  egress {
+    description     = "Permitir HTTPS hacia Gateway VPC Endpoints de S3 y DynamoDB"
+    from_port       = 443
+    to_port         = 443
+    protocol        = "tcp"
+    prefix_list_ids = [aws_vpc_endpoint.s3.prefix_list_id, aws_vpc_endpoint.dynamodb.prefix_list_id]
   }
 
   tags = {
@@ -109,11 +134,11 @@ resource "aws_security_group" "rds_proxy_sg" {
   }
 
   egress {
-    description = "Permitir trafico saliente general hacia RDS"
-    from_port   = 0
-    to_port     = 0
-    protocol    = "-1"
-    cidr_blocks = ["0.0.0.0/0"]
+    description = "Permitir trafico saliente hacia RDS PostgreSQL dentro de la VPC"
+    from_port   = 5432
+    to_port     = 5432
+    protocol    = "tcp"
+    cidr_blocks = ["10.0.0.0/16"]
   }
 
   tags = {

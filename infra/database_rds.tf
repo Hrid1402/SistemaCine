@@ -21,36 +21,75 @@ resource "aws_security_group" "rds_sg" {
   }
 
   egress {
-    from_port   = 0
-    to_port     = 0
-    protocol    = "-1"
-    cidr_blocks = ["0.0.0.0/0"]
+    description = "Permitir trafico saliente interno de PostgreSQL en la VPC"
+    from_port   = 5432
+    to_port     = 5432
+    protocol    = "tcp"
+    cidr_blocks = ["10.0.0.0/16"]
   }
 
   tags = { Name = "${var.project_name}-rds-sg" }
 }
 
 # --- Instancia RDS Multi-AZ ---
-resource "aws_db_instance" "postgres" {
-  identifier              = "${var.project_name}-db"
-  allocated_storage       = 20
-  max_allocated_storage   = 100
-  engine                  = "postgres"
-  engine_version          = "16"
-  instance_class          = "db.t3.micro"
-  db_name                 = "cinemadb"
-  username                = var.db_username
-  password                = var.db_password
-  db_subnet_group_name    = aws_db_subnet_group.rds_subnet_group.name
-  vpc_security_group_ids  = [aws_security_group.rds_sg.id]
-  multi_az                = true # Réplica síncrona en la segunda zona (AZ-2)
-  publicly_accessible     = false
-  skip_final_snapshot     = true
-  storage_encrypted       = true
-  kms_key_id              = aws_kms_key.main.arn
-  backup_retention_period = 7
+resource "aws_db_parameter_group" "postgres_params" {
+  name        = "${var.project_name}-postgres16-params"
+  family      = "postgres16"
+  description = "Parameter group para habilitar query logging en PostgreSQL 16"
 
-  tags = { Name = "${var.project_name}-postgres-instance" }
+  parameter {
+    name  = "log_statement"
+    value = "all"
+  }
+
+  parameter {
+    name  = "log_min_duration_statement"
+    value = "1000"
+  }
+
+  parameter {
+    name         = "rds.force_ssl"
+    value        = "1"
+    apply_method = "pending-reboot"
+  }
+}
+
+resource "aws_db_instance" "postgres" {
+  #checkov:skip=CKV_AWS_293:Permitir terraform destroy en entorno de laboratorio para control de costos
+  #checkov:skip=CKV_AWS_157:Multi-AZ controlado por entorno en locals.tf (activo en prod, desactivado en dev para right-sizing)
+  #checkov:skip=CKV_AWS_133:Retencion de backups controlada por entorno en locals.tf
+  identifier                            = "${var.project_name}-db"
+  parameter_group_name                  = aws_db_parameter_group.postgres_params.name
+  allocated_storage                     = 20
+  max_allocated_storage                 = 100
+  engine                                = "postgres"
+  engine_version                        = "16"
+  auto_minor_version_upgrade            = true
+  deletion_protection                   = false
+  iam_database_authentication_enabled   = true
+  copy_tags_to_snapshot                 = true
+  performance_insights_enabled          = true
+  performance_insights_kms_key_id       = aws_kms_key.main.arn
+  performance_insights_retention_period = 7
+  enabled_cloudwatch_logs_exports       = ["postgresql", "upgrade"]
+  monitoring_interval                   = 60
+  monitoring_role_arn                   = aws_iam_role.rds_enhanced_monitoring.arn
+  instance_class                        = "db.t3.micro"
+  db_name                               = "cinemadb"
+  username                              = var.db_username
+  password                              = var.db_password
+  db_subnet_group_name                  = aws_db_subnet_group.rds_subnet_group.name
+  vpc_security_group_ids                = [aws_security_group.rds_sg.id]
+  multi_az                              = local.cfg.rds_multi_az # Réplica síncrona en la segunda zona (AZ-2) en prod
+  publicly_accessible                   = false
+  skip_final_snapshot                   = true
+  storage_encrypted                     = true
+  kms_key_id                            = aws_kms_key.main.arn
+  backup_retention_period               = local.cfg.rds_backup_retention
+
+  tags = {
+    Name = "${var.project_name}-postgres-instance"
+  }
 }
 
 # --- Amazon RDS Proxy ---

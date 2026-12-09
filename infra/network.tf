@@ -11,6 +11,66 @@ resource "aws_vpc" "main" {
   }
 }
 
+resource "aws_default_security_group" "default" {
+  vpc_id = aws_vpc.main.id
+
+  tags = {
+    Name        = "${var.project_name}-default-sg-restricted"
+    Environment = var.environment
+  }
+}
+
+resource "aws_cloudwatch_log_group" "vpc_flow_logs" {
+  name              = "/aws/vpc/${var.project_name}-flow-logs-${var.environment}"
+  retention_in_days = local.cfg.log_retention_days
+  kms_key_id        = aws_kms_key.main.arn
+}
+
+resource "aws_iam_role" "vpc_flow_logs_role" {
+  name = "${var.project_name}-vpc-flow-logs-role"
+
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect    = "Allow"
+      Principal = { Service = "vpc-flow-logs.amazonaws.com" }
+      Action    = "sts:AssumeRole"
+    }]
+  })
+}
+
+resource "aws_iam_role_policy" "vpc_flow_logs_policy" {
+  name = "${var.project_name}-vpc-flow-logs-policy"
+  role = aws_iam_role.vpc_flow_logs_role.id
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect = "Allow"
+      Action = [
+        "logs:CreateLogGroup",
+        "logs:CreateLogStream",
+        "logs:PutLogEvents",
+        "logs:DescribeLogGroups",
+        "logs:DescribeLogStreams"
+      ]
+      Resource = "${aws_cloudwatch_log_group.vpc_flow_logs.arn}:*"
+    }]
+  })
+}
+
+resource "aws_flow_log" "main" {
+  iam_role_arn    = aws_iam_role.vpc_flow_logs_role.arn
+  log_destination = aws_cloudwatch_log_group.vpc_flow_logs.arn
+  traffic_type    = "ALL"
+  vpc_id          = aws_vpc.main.id
+
+  tags = {
+    Name        = "${var.project_name}-vpc-flow-log"
+    Environment = var.environment
+  }
+}
+
 # Subredes Privadas
 resource "aws_subnet" "privada_az1" {
   vpc_id            = aws_vpc.main.id
@@ -63,11 +123,27 @@ resource "aws_security_group" "lambda_vpc_sg" {
   vpc_id      = aws_vpc.main.id
 
   egress {
-    description = "Permitir trafico saliente hacia los endpoints y red interna"
-    from_port   = 0
-    to_port     = 0
-    protocol    = "-1"
-    cidr_blocks = ["0.0.0.0/0"]
+    description = "Permitir PostgreSQL interno hacia RDS y RDS Proxy"
+    from_port   = 5432
+    to_port     = 5432
+    protocol    = "tcp"
+    cidr_blocks = ["10.0.0.0/16"]
+  }
+
+  egress {
+    description = "Permitir HTTPS interno hacia Interface VPC Endpoints"
+    from_port   = 443
+    to_port     = 443
+    protocol    = "tcp"
+    cidr_blocks = ["10.0.0.0/16"]
+  }
+
+  egress {
+    description     = "Permitir HTTPS hacia Gateway VPC Endpoints de S3 y DynamoDB"
+    from_port       = 443
+    to_port         = 443
+    protocol        = "tcp"
+    prefix_list_ids = [aws_vpc_endpoint.s3.prefix_list_id, aws_vpc_endpoint.dynamodb.prefix_list_id]
   }
 
   tags = {
@@ -96,6 +172,7 @@ resource "aws_security_group" "vpce_sg" {
 }
 
 resource "aws_security_group" "rds_proxy_sg" {
+  #checkov:skip=CKV2_AWS_5:El SG si esta adjunto a aws_db_proxy.postgres_proxy en database_rds.tf
   name        = "${var.project_name}-rds-proxy-sg"
   description = "Security group para el proxy de bases de datos"
   vpc_id      = aws_vpc.main.id
@@ -109,11 +186,11 @@ resource "aws_security_group" "rds_proxy_sg" {
   }
 
   egress {
-    description = "Permitir trafico saliente general hacia RDS"
-    from_port   = 0
-    to_port     = 0
-    protocol    = "-1"
-    cidr_blocks = ["0.0.0.0/0"]
+    description = "Permitir trafico saliente hacia RDS PostgreSQL dentro de la VPC"
+    from_port   = 5432
+    to_port     = 5432
+    protocol    = "tcp"
+    cidr_blocks = ["10.0.0.0/16"]
   }
 
   tags = {
@@ -173,4 +250,15 @@ resource "aws_vpc_endpoint" "kms" {
   private_dns_enabled = true
 
   tags = { Name = "${var.project_name}-kms-vpce" }
+}
+
+resource "aws_vpc_endpoint" "sqs" {
+  vpc_id              = aws_vpc.main.id
+  service_name        = "com.amazonaws.${var.aws_region}.sqs"
+  vpc_endpoint_type   = "Interface"
+  subnet_ids          = [aws_subnet.privada_az1.id, aws_subnet.privada_az2.id]
+  security_group_ids  = [aws_security_group.vpce_sg.id]
+  private_dns_enabled = true
+
+  tags = { Name = "${var.project_name}-sqs-vpce" }
 }

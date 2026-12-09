@@ -72,14 +72,35 @@ resource "aws_apigatewayv2_authorizer" "cognito_jwt" {
   }
 }
 
+resource "aws_cloudwatch_log_group" "api_access_logs" {
+  name              = "/aws/apigateway/${var.project_name}-api-${var.environment}"
+  retention_in_days = local.cfg.log_retention_days
+  kms_key_id        = aws_kms_key.main.arn
+}
+
 resource "aws_apigatewayv2_stage" "default" {
   api_id      = aws_apigatewayv2_api.cine_api.id
   name        = "$default"
   auto_deploy = true
 
+  access_log_settings {
+    destination_arn = aws_cloudwatch_log_group.api_access_logs.arn
+    format = jsonencode({
+      requestId               = "$context.requestId"
+      sourceIp                = "$context.identity.sourceIp"
+      requestTime             = "$context.requestTime"
+      protocol                = "$context.protocol"
+      httpMethod              = "$context.httpMethod"
+      routeKey                = "$context.routeKey"
+      status                  = "$context.status"
+      responseLength          = "$context.responseLength"
+      integrationErrorMessage = "$context.integrationErrorMessage"
+    })
+  }
+
   default_route_settings {
-    throttling_burst_limit = 6000
-    throttling_rate_limit  = 12000
+    throttling_burst_limit = local.cfg.api_throttling_burst
+    throttling_rate_limit  = local.cfg.api_throttling_rate
   }
 }
 
@@ -116,33 +137,48 @@ resource "aws_apigatewayv2_integration" "admin" {
 # --- RUTAS API GATEWAY ---
 
 resource "aws_apigatewayv2_route" "cartelera" {
+  #checkov:skip=CKV_AWS_309:endpoint público, cualquier usuario puede consultar la cartelera sin estar logueado
   api_id             = aws_apigatewayv2_api.cine_api.id
-  route_key          = "GET /cartelera"
+  route_key          = "GET /api/cartelera"
+  target             = "integrations/${aws_apigatewayv2_integration.cartelera.id}"
+  authorization_type = "NONE"
+}
+
+resource "aws_apigatewayv2_route" "cartelera_detalle" {
+  #checkov:skip=CKV_AWS_309:endpoint público, cualquier usuario puede consultar los asientos disponibles sin estar logueado
+  api_id             = aws_apigatewayv2_api.cine_api.id
+  route_key          = "GET /api/cartelera/{showtime_id}"
   target             = "integrations/${aws_apigatewayv2_integration.cartelera.id}"
   authorization_type = "NONE"
 }
 
 resource "aws_apigatewayv2_route" "reservar" {
-  api_id               = aws_apigatewayv2_api.cine_api.id
-  route_key            = "POST /reservar"
-  target               = "integrations/${aws_apigatewayv2_integration.reservar.id}"
-  authorization_type   = "JWT"
-  authorizer_id        = aws_apigatewayv2_authorizer.cognito_jwt.id
-  authorization_scopes = ["aws.cognito.signin.user.admin"]
+  api_id             = aws_apigatewayv2_api.cine_api.id
+  route_key          = "POST /api/reservar"
+  target             = "integrations/${aws_apigatewayv2_integration.reservar.id}"
+  authorization_type = "JWT"
+  authorizer_id      = aws_apigatewayv2_authorizer.cognito_jwt.id
+}
+
+resource "aws_apigatewayv2_route" "cancelar" {
+  api_id             = aws_apigatewayv2_api.cine_api.id
+  route_key          = "DELETE /api/reservar"
+  target             = "integrations/${aws_apigatewayv2_integration.reservar.id}"
+  authorization_type = "JWT"
+  authorizer_id      = aws_apigatewayv2_authorizer.cognito_jwt.id
 }
 
 resource "aws_apigatewayv2_route" "pagar" {
-  api_id               = aws_apigatewayv2_api.cine_api.id
-  route_key            = "POST /pagar"
-  target               = "integrations/${aws_apigatewayv2_integration.pagar.id}"
-  authorization_type   = "JWT"
-  authorizer_id        = aws_apigatewayv2_authorizer.cognito_jwt.id
-  authorization_scopes = ["aws.cognito.signin.user.admin"]
+  api_id             = aws_apigatewayv2_api.cine_api.id
+  route_key          = "POST /api/pagar"
+  target             = "integrations/${aws_apigatewayv2_integration.pagar.id}"
+  authorization_type = "JWT"
+  authorizer_id      = aws_apigatewayv2_authorizer.cognito_jwt.id
 }
 
 resource "aws_apigatewayv2_route" "admin" {
   api_id             = aws_apigatewayv2_api.cine_api.id
-  route_key          = "POST /admin"
+  route_key          = "POST /api/admin"
   target             = "integrations/${aws_apigatewayv2_integration.admin.id}"
   authorization_type = "JWT"
   authorizer_id      = aws_apigatewayv2_authorizer.cognito_jwt.id
@@ -155,7 +191,15 @@ resource "aws_lambda_permission" "api_cartelera" {
   action        = "lambda:InvokeFunction"
   function_name = aws_lambda_function.get_billboard.function_name
   principal     = "apigateway.amazonaws.com"
-  source_arn    = "${aws_apigatewayv2_api.cine_api.execution_arn}/*/GET/cartelera"
+  source_arn    = "${aws_apigatewayv2_api.cine_api.execution_arn}/*/GET/api/cartelera"
+}
+
+resource "aws_lambda_permission" "api_cartelera_detalle" {
+  statement_id  = "AllowCinemaApiCarteleraDetalle"
+  action        = "lambda:InvokeFunction"
+  function_name = aws_lambda_function.get_billboard.function_name
+  principal     = "apigateway.amazonaws.com"
+  source_arn    = "${aws_apigatewayv2_api.cine_api.execution_arn}/*/GET/api/cartelera/*"
 }
 
 resource "aws_lambda_permission" "api_reservar" {
@@ -163,7 +207,15 @@ resource "aws_lambda_permission" "api_reservar" {
   action        = "lambda:InvokeFunction"
   function_name = aws_lambda_function.book_seat.function_name
   principal     = "apigateway.amazonaws.com"
-  source_arn    = "${aws_apigatewayv2_api.cine_api.execution_arn}/*/POST/reservar"
+  source_arn    = "${aws_apigatewayv2_api.cine_api.execution_arn}/*/POST/api/reservar"
+}
+
+resource "aws_lambda_permission" "api_cancelar" {
+  statement_id  = "AllowCinemaApiCancelar"
+  action        = "lambda:InvokeFunction"
+  function_name = aws_lambda_function.book_seat.function_name
+  principal     = "apigateway.amazonaws.com"
+  source_arn    = "${aws_apigatewayv2_api.cine_api.execution_arn}/*/DELETE/api/reservar"
 }
 
 resource "aws_lambda_permission" "api_pagar" {
@@ -171,7 +223,7 @@ resource "aws_lambda_permission" "api_pagar" {
   action        = "lambda:InvokeFunction"
   function_name = aws_lambda_function.process_payment.function_name
   principal     = "apigateway.amazonaws.com"
-  source_arn    = "${aws_apigatewayv2_api.cine_api.execution_arn}/*/POST/pagar"
+  source_arn    = "${aws_apigatewayv2_api.cine_api.execution_arn}/*/POST/api/pagar"
 }
 
 resource "aws_lambda_permission" "api_admin" {
@@ -179,5 +231,5 @@ resource "aws_lambda_permission" "api_admin" {
   action        = "lambda:InvokeFunction"
   function_name = aws_lambda_function.manage_admin.function_name
   principal     = "apigateway.amazonaws.com"
-  source_arn    = "${aws_apigatewayv2_api.cine_api.execution_arn}/*/POST/admin"
+  source_arn    = "${aws_apigatewayv2_api.cine_api.execution_arn}/*/POST/api/admin"
 }

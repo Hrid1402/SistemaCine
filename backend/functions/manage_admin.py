@@ -1,8 +1,10 @@
 import os
+import re
 import boto3
 import json
 import psycopg2
 from datetime import datetime, timedelta
+from botocore.client import Config
 
 def get_db_connection():
     """Recupera credenciales de AWS Secrets Manager y se conecta a PostgreSQL (RDS)."""
@@ -100,6 +102,12 @@ def create_showtime(conn, body):
 
     cursor = conn.cursor()
 
+    # Verificar que la sala exista
+    cursor.execute("SELECT id FROM rooms WHERE id = %s;", (room_id,))
+    if not cursor.fetchone():
+        cursor.close()
+        return {"statusCode": 404, "body": json.dumps({"error": f"La sala con ID {room_id} no existe."})}
+
     # Obtener la duración de la película para calcular la hora de fin
     cursor.execute("SELECT duration_minutes, title FROM movies_catalog WHERE id = %s;", (movie_id,))
     movie_row = cursor.fetchone()
@@ -155,6 +163,45 @@ def create_showtime(conn, body):
         })
     }
 
+def list_catalog(conn):
+    """Lista las películas y salas registradas para poblar selectores en admin."""
+    cursor = conn.cursor()
+    cursor.execute("SELECT id, title, duration_minutes FROM movies_catalog ORDER BY id;")
+    movies = [{"id": r[0], "title": r[1], "duration_minutes": r[2]} for r in cursor.fetchall()]
+    cursor.execute("SELECT id, name, total_rows, total_columns FROM rooms ORDER BY id;")
+    rooms = [{"id": r[0], "name": r[1], "total_rows": r[2], "total_columns": r[3]} for r in cursor.fetchall()]
+    cursor.close()
+    return {"statusCode": 200, "body": json.dumps({"movies": movies, "rooms": rooms})}
+
+def get_upload_url(body):
+    """Genera una URL prefirmada de S3 para subir un póster desde el navegador."""
+    bucket_name = os.environ.get('S3_BUCKET_NAME')
+    region_name = os.environ.get('AWS_REGION')
+    filename = os.path.basename(body.get('filename', ''))
+    content_type = body.get('content_type', 'image/jpeg')
+
+    if not filename:
+        return {"statusCode": 400, "body": json.dumps({"error": "Falta el nombre del archivo (filename)."})}
+
+    safe_name = re.sub(r'[^a-zA-Z0-9._-]', '_', filename)
+    poster_key = f"posters/{safe_name}"
+
+    s3_client = boto3.client(
+        's3',
+        region_name=region_name,
+        endpoint_url=f"https://s3.{region_name}.amazonaws.com",
+        config=Config(signature_version='s3v4', s3={'addressing_style': 'virtual'})
+    )
+    upload_url = s3_client.generate_presigned_url(
+        'put_object',
+        Params={'Bucket': bucket_name, 'Key': poster_key, 'ContentType': content_type},
+        ExpiresIn=300
+    )
+    return {
+        "statusCode": 200,
+        "body": json.dumps({"upload_url": upload_url, "poster_key": poster_key})
+    }
+
 def lambda_handler(event, context):
     try:
         # Validación de autenticación JWT / Cognito
@@ -166,7 +213,12 @@ def lambda_handler(event, context):
             return {"statusCode": 403, "body": json.dumps({"error": "No tienes permisos de administrador."})}
 
         body = json.loads(event.get('body', '{}')) if isinstance(event.get('body'), str) else (event.get('body') or {})
-        action = body.get('action') # 'create_room', 'create_movie', 'create_showtime'
+        action = body.get('action') # 'create_room', 'create_movie', 'create_showtime', 'get_upload_url'
+
+        if action == 'get_upload_url':
+            res = get_upload_url(body)
+            res["headers"] = {"Content-Type": "application/json"}
+            return res
 
         conn = get_db_connection()
 
@@ -176,10 +228,12 @@ def lambda_handler(event, context):
             res = create_movie(conn, body)
         elif action == 'create_showtime':
             res = create_showtime(conn, body)
+        elif action == 'list_catalog':
+            res = list_catalog(conn)
         else:
             res = {
                 "statusCode": 400,
-                "body": json.dumps({"error": "Acción inválida. Usa 'create_room', 'create_movie' o 'create_showtime'."})
+                "body": json.dumps({"error": "Acción inválida. Usa 'create_room', 'create_movie', 'create_showtime' o 'list_catalog'."})
             }
 
         conn.close()

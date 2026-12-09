@@ -34,10 +34,13 @@ resource "aws_backup_plan" "cine_backup_plan" {
       delete_after = 30
     }
 
-    copy_action {
-      destination_vault_arn = aws_backup_vault.dr.arn
-      lifecycle {
-        delete_after = 30
+    dynamic "copy_action" {
+      for_each = local.cfg.enable_dr_backup ? [1] : []
+      content {
+        destination_vault_arn = aws_backup_vault.dr.arn
+        lifecycle {
+          delete_after = 30
+        }
       }
     }
   }
@@ -51,10 +54,13 @@ resource "aws_backup_plan" "cine_backup_plan" {
       delete_after = 30
     }
 
-    copy_action {
-      destination_vault_arn = aws_backup_vault.dr.arn
-      lifecycle {
-        delete_after = 30
+    dynamic "copy_action" {
+      for_each = local.cfg.enable_dr_backup ? [1] : []
+      content {
+        destination_vault_arn = aws_backup_vault.dr.arn
+        lifecycle {
+          delete_after = 30
+        }
       }
     }
   }

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Iniciar sesión — CinemaSpot</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a href="index.html" class="brand">CinemaSpot</a>
+    <nav class="nav-actions">
+      <a href="index.html" class="nav-link">Volver a cartelera</a>
+    </nav>
+  </header>
+
+  <main class="auth-container">
+    <div class="card">
+      <div class="tabs">
+        <button class="tab active" data-tab="login" type="button">Iniciar sesión</button>
+        <button class="tab" data-tab="register" type="button">Crear cuenta</button>
+        <button class="tab" data-tab="confirm" type="button">Confirmar</button>
+      </div>
+
+      <form id="loginForm" class="form-stack">
+        <label>Correo
+          <input id="loginEmail" type="email" required />
+        </label>
+        <label>Contraseña
+          <input id="loginPassword" type="password" required />
+        </label>
+        <button class="btn" type="submit">Entrar</button>
+      </form>
+
+      <form id="registerForm" class="form-stack hidden">
+        <label>Correo
+          <input id="regEmail" type="email" required />
+        </label>
+        <label>Contraseña
+          <input id="regPassword" type="password" placeholder="Mínimo 8 caracteres, símbolo y número" required />
+        </label>
+        <button class="btn" type="submit">Registrarse</button>
+      </form>
+
+      <form id="confirmForm" class="form-stack hidden">
+        <label>Correo
+          <input id="confEmail" type="email" required />
+        </label>
+        <label>Código de verificación
+          <input id="confCode" type="text" required />
+        </label>
+        <button class="btn" type="submit">Confirmar cuenta</button>
+      </form>
+
+      <p id="authMsg" class="msg"></p>
+    </div>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,4 +1,5 @@
 import os
+import time
 import boto3
 import json
 import psycopg2
@@ -35,6 +36,9 @@ def process_single_payment(body, user_id=None):
             "status": "PAID"
         }
 
+    if item.get('ttl') and int(item['ttl']) < int(time.time()):
+        return 410, {"error": "La reserva expiró tras 10 minutos sin pago. Vuelve a reservar el asiento."}
+
     amount = float(item.get('amount', 15.00))
 
     secret_name = os.environ['DB_SECRET_NAME']
@@ -67,8 +71,8 @@ def process_single_payment(body, user_id=None):
 
     table.update_item(
         Key={'showtime_id': str(showtime_id), 'seat_id': str(seat_id)},
-        UpdateExpression="SET #st = :paid, payment_id = :pid",
-        ExpressionAttributeNames={'#st': 'status'},
+        UpdateExpression="SET #st = :paid, payment_id = :pid REMOVE #ttl",
+        ExpressionAttributeNames={'#st': 'status', '#ttl': 'ttl'},
         ExpressionAttributeValues={':paid': 'PAID', ':pid': idempotency_key}
     )
 

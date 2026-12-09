@@ -36,12 +36,53 @@ variable "db_password" {
 
 variable "environment" {
   type        = string
-  description = "Entorno de despliegue (dev, qa, prod)"
+  description = "Entorno de despliegue (dev, prod)"
   default     = "dev"
+
+  validation {
+    condition     = contains(["dev", "prod"], var.environment)
+    error_message = "El entorno debe ser 'dev' o 'prod'."
+  }
+}
+
+locals {
+  env_config = {
+    dev = {
+      rds_multi_az         = false
+      rds_backup_retention = 1
+      dynamo_pitr          = false
+      enable_dr_backup     = false
+      log_retention_days   = 7
+      cf_default_ttl       = 0
+      cf_max_ttl           = 0
+      waf_rate_limit       = 10000
+      api_throttling_burst = 200
+      api_throttling_rate  = 400
+    }
+    prod = {
+      rds_multi_az         = true
+      rds_backup_retention = 7
+      dynamo_pitr          = true
+      enable_dr_backup     = true
+      log_retention_days   = 365
+      cf_default_ttl       = 300
+      cf_max_ttl           = 3600
+      waf_rate_limit       = 2000
+      api_throttling_burst = 6000
+      api_throttling_rate  = 12000
+    }
+  }
+  cfg = local.env_config[var.environment]
 }
 
 variable "domain_name" {
   type        = string
   description = "Dominio principal"
-  default     = "cinespot.com"
+  default     = "cinemaspot.hserver.uk"
+}
+
+variable "cloudflare_zone_id" {
+  type        = string
+  description = "Zone ID de Cloudflare para delegar los NS de Route 53 (dejar vacio para omitir)"
+  default     = ""
 }

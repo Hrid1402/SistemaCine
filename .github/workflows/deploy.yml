@@ -1,9 +1,16 @@
-name: Despliegue Terraform Dev
+name: Despliegue Terraform
 
 on:
-  push:
-    branches:
-      - development
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Entorno de despliegue"
+        required: true
+        default: "prod"
+        type: choice
+        options:
+          - prod
+          - dev
 
 permissions:
   id-token: write
@@ -11,12 +18,15 @@ permissions:
 
 jobs:
   deploy:
-    name: Terraform Apply (dev)
+    name: Terraform Apply (${{ inputs.environment || 'prod' }})
     runs-on: ubuntu-latest
     environment: dev
 
     env:
       TF_VAR_aws_region: "sa-east-1"
+      TF_VAR_environment: ${{ inputs.environment || 'prod' }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      TF_VAR_cloudflare_zone_id: ${{ secrets.CLOUDFLARE_ZONE_ID }}
 
     steps:
       - name: Checkout del codigo
@@ -42,6 +52,21 @@ jobs:
 
       - name: Terraform Plan
         run: terraform -chdir=infra plan -out=tfplan
+
+      - name: Evaluar costos con Infracost y OPA/Rego
+        env:
+          INFRACOST_API_KEY: ${{ secrets.INFRACOST_API_KEY }}
+        run: |
+          if [ -z "$INFRACOST_API_KEY" ]; then
+            echo "INFRACOST_API_KEY no configurado; omitiendo chequeo de costos."
+            exit 0
+          fi
+          terraform -chdir=infra show -json tfplan > infra/plan.json
+          curl -fsSL https://raw.githubusercontent.com/infracost/infracost/master/scripts/install.sh | sh
+          infracost breakdown --path infra/plan.json --usage-file infra/infracost-usage.yml --format json --out-file infra/infracost.json
+          curl -L -o opa https://openpolicyagent.org/downloads/latest/opa_linux_amd64_static
+          chmod +x opa
+          ./opa eval --fail-defined --data infra/policy/cost.rego --input infra/infracost.json "data.infracost.deny[x]"
 
       - name: Terraform Apply
         run: terraform -chdir=infra apply -auto-approve tfplan

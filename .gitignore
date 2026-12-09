@@ -4,3 +4,7 @@ terraform.tfvars
 *.tfstate
 *.tfstate.*
 backend.hcl
+tfplan.binary
+*.tfplan
+plan.json
+infracost.json

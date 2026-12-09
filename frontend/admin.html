@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Administración — CinemaSpot</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a href="index.html" class="brand">CinemaSpot</a>
+    <nav class="nav-actions">
+      <a href="index.html" class="nav-link">Cartelera</a>
+      <span id="userEmail" class="user-email"></span>
+      <button id="btnLogout" class="btn btn-outline" type="button">Salir</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <h1 class="section-title">Administración</h1>
+    <div class="admin-grid">
+      <form id="adminRoomForm" class="card form-stack">
+        <h2 style="margin: 0; font-size: 16px;">Nueva sala</h2>
+        <label>Nombre
+          <input id="roomName" type="text" placeholder="Sala 3 - IMAX" required />
+        </label>
+        <label>Filas
+          <input id="roomRows" type="number" value="15" min="1" max="15" required />
+        </label>
+        <label>Columnas
+          <input id="roomCols" type="number" value="20" min="1" max="20" required />
+        </label>
+        <button class="btn" type="submit">Guardar sala</button>
+      </form>
+
+      <form id="adminMovieForm" class="card form-stack">
+        <h2 style="margin: 0; font-size: 16px;">Nueva película</h2>
+        <label>Título
+          <input id="movieTitle" type="text" required />
+        </label>
+        <label>Imagen del póster
+          <input id="moviePosterFile" type="file" accept="image/*" required />
+        </label>
+        <label>Duración (minutos)
+          <input id="movieDuration" type="number" value="120" min="30" required />
+        </label>
+        <button class="btn" type="submit">Guardar película</button>
+      </form>
+
+      <form id="adminShowtimeForm" class="card form-stack">
+        <h2 style="margin: 0; font-size: 16px;">Nueva función</h2>
+        <label>Película
+          <select id="stMovieId" required>
+            <option value="">Cargando...</option>
+          </select>
+        </label>
+        <label>Sala
+          <select id="stRoomId" required>
+            <option value="">Cargando...</option>
+          </select>
+        </label>
+        <label>Precio
+          <input id="stPrice" type="number" step="0.5" value="15.00" required />
+        </label>
+        <label>Fecha y hora
+          <input id="stStart" type="datetime-local" required />
+        </label>
+        <button class="btn" type="submit">Programar función</button>
+      </form>
+    </div>
+    <p id="adminMsg" class="msg"></p>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

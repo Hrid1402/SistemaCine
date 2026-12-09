@@ -1,21 +1,25 @@
 resource "aws_cloudwatch_log_group" "cartelera" {
-  name              = "/aws/lambda/${aws_lambda_function.get_billboard.function_name}"
-  retention_in_days = 365
+  name              = "/aws/lambda/cine-get-billboard"
+  retention_in_days = local.cfg.log_retention_days
+  kms_key_id        = aws_kms_key.main.arn
 }
 
 resource "aws_cloudwatch_log_group" "reservar" {
-  name              = "/aws/lambda/${aws_lambda_function.book_seat.function_name}"
-  retention_in_days = 365
+  name              = "/aws/lambda/cine-book-seat"
+  retention_in_days = local.cfg.log_retention_days
+  kms_key_id        = aws_kms_key.main.arn
 }
 
 resource "aws_cloudwatch_log_group" "pagar" {
-  name              = "/aws/lambda/${aws_lambda_function.process_payment.function_name}"
-  retention_in_days = 365
+  name              = "/aws/lambda/cine-process-payment"
+  retention_in_days = local.cfg.log_retention_days
+  kms_key_id        = aws_kms_key.main.arn
 }
 
 resource "aws_cloudwatch_log_group" "init_db" {
-  name              = "/aws/lambda/${aws_lambda_function.init_db.function_name}"
-  retention_in_days = 365
+  name              = "/aws/lambda/cine-init-db"
+  retention_in_days = local.cfg.log_retention_days
+  kms_key_id        = aws_kms_key.main.arn
 }
 
 resource "aws_cloudwatch_metric_alarm" "lambda_errors" {
@@ -182,12 +186,20 @@ resource "aws_sqs_queue" "compras" {
   }
 }
 
-//SNS
+//SNS (Separado por audiencia: alertas tecnicas vs confirmaciones de clientes)
 resource "aws_sns_topic" "alertas" {
   name              = "${var.project_name}-alertas-sns"
   kms_master_key_id = aws_kms_key.main.key_id
   tags = {
     Name = "${var.project_name}-alertas-sns"
+  }
+}
+
+resource "aws_sns_topic" "confirmaciones" {
+  name              = "${var.project_name}-confirmaciones-sns"
+  kms_master_key_id = aws_kms_key.main.key_id
+  tags = {
+    Name = "${var.project_name}-confirmaciones-sns"
   }
 }
 
@@ -212,8 +224,9 @@ resource "aws_cloudwatch_metric_alarm" "dlq_messages_alarm" {
 }
 
 resource "aws_cloudwatch_log_group" "admin" {
-  name              = "/aws/lambda/${aws_lambda_function.manage_admin.function_name}"
-  retention_in_days = 365
+  name              = "/aws/lambda/cine-manage-admin"
+  retention_in_days = local.cfg.log_retention_days
+  kms_key_id        = aws_kms_key.main.arn
 }
 
 
@@ -228,8 +241,13 @@ output "sqs_errores_dlq_url" {
 }
 
 output "sns_topic_arn" {
-  description = "ARN del topico SNS de alertas y confirmaciones"
+  description = "ARN del topico SNS de alertas tecnicas (CloudWatch/DLQ)"
   value       = aws_sns_topic.alertas.arn
+}
+
+output "sns_confirmaciones_topic_arn" {
+  description = "ARN del topico SNS de confirmaciones de entradas"
+  value       = aws_sns_topic.confirmaciones.arn
 }
 
 output "cloudfront_url" {
@@ -245,4 +263,12 @@ output "aws_route53_zone_id" {
 output "acm_certificate_arn" {
   description = "ARN del certificado SSL en ACM"
   value       = aws_acm_certificate.cert.arn
+}
+
+output "active_environment" {
+  description = "Entorno activo y su configuracion aplicada"
+  value = {
+    environment = var.environment
+    config      = local.cfg
+  }
 }

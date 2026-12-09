@@ -60,15 +60,16 @@ resource "aws_lambda_invocation" "init_db" {
 }
 
 resource "aws_lambda_function" "get_billboard" {
-  filename         = data.archive_file.lambda_zip.output_path
-  function_name    = "cine-get-billboard"
-  role             = aws_iam_role.lambda_get_billboard.arn
-  handler          = "get_billboard.lambda_handler"
-  runtime          = "python3.11"
-  source_code_hash = data.archive_file.lambda_zip.output_base64sha256
-  layers           = [aws_lambda_layer_version.psycopg2_layer.arn]
-  timeout          = 15
-  memory_size      = 256
+  filename                       = data.archive_file.lambda_zip.output_path
+  function_name                  = "cine-get-billboard"
+  role                           = aws_iam_role.lambda_get_billboard.arn
+  handler                        = "get_billboard.lambda_handler"
+  runtime                        = "python3.11"
+  source_code_hash               = data.archive_file.lambda_zip.output_base64sha256
+  layers                         = [aws_lambda_layer_version.psycopg2_layer.arn]
+  timeout                        = 15
+  memory_size                    = 256
+  reserved_concurrent_executions = 20
 
   dead_letter_config {
     target_arn = aws_sqs_queue.get_billboard_dlq.arn

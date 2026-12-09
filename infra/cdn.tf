@@ -205,3 +205,16 @@ resource "aws_wafv2_web_acl" "cine_waf" {
     sampled_requests_enabled   = true
   }
 }
+
+resource "aws_cloudwatch_log_group" "waf_logs" {
+  provider          = aws.dr
+  name              = "aws-waf-logs-${var.project_name}-${var.environment}"
+  retention_in_days = local.cfg.log_retention_days
+  kms_key_id        = aws_kms_key.dr.arn
+}
+
+resource "aws_wafv2_web_acl_logging_configuration" "cine_waf_logs" {
+  provider                = aws.dr
+  log_destination_configs = [aws_cloudwatch_log_group.waf_logs.arn]
+  resource_arn            = aws_wafv2_web_acl.cine_waf.arn
+}

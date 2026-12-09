@@ -18,6 +18,39 @@ resource "aws_route53_zone" "main" {
   name = var.domain_name
 }
 
+resource "aws_cloudwatch_log_group" "route53_query_logs" {
+  provider          = aws.dr
+  name              = "/aws/route53/${var.domain_name}"
+  retention_in_days = local.cfg.log_retention_days
+  kms_key_id        = aws_kms_key.dr.arn
+}
+
+data "aws_iam_policy_document" "route53_query_logging_policy" {
+  statement {
+    actions = [
+      "logs:CreateLogStream",
+      "logs:PutLogEvents",
+    ]
+    resources = ["arn:aws:logs:us-east-1:${data.aws_caller_identity.current.account_id}:log-group:/aws/route53/*"]
+    principals {
+      type        = "Service"
+      identifiers = ["route53.amazonaws.com"]
+    }
+  }
+}
+
+resource "aws_cloudwatch_log_resource_policy" "route53_query_logging_policy" {
+  provider        = aws.dr
+  policy_document = data.aws_iam_policy_document.route53_query_logging_policy.json
+  policy_name     = "${var.project_name}-route53-query-logging-policy"
+}
+
+resource "aws_route53_query_log" "main" {
+  depends_on               = [aws_cloudwatch_log_resource_policy.route53_query_logging_policy]
+  cloudwatch_log_group_arn = aws_cloudwatch_log_group.route53_query_logs.arn
+  zone_id                  = aws_route53_zone.main.zone_id
+}
+
 //Validacion DNS del certificado ACM
 resource "aws_route53_record" "cert_validation" {
   allow_overwrite = true

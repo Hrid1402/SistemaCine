@@ -113,6 +113,7 @@ resource "aws_lambda_function" "process_payment" {
   timeout          = 15
   memory_size      = 256
   reserved_concurrent_executions = 20
+  kms_key_arn                    = aws_kms_key.main.arn
 
   tracing_config {
     mode = "Active"

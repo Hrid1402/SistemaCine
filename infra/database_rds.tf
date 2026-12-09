@@ -56,6 +56,8 @@ resource "aws_db_parameter_group" "postgres_params" {
 
 resource "aws_db_instance" "postgres" {
   #checkov:skip=CKV_AWS_293:Permitir terraform destroy en entorno de laboratorio para control de costos
+  #checkov:skip=CKV_AWS_157:Multi-AZ controlado por entorno en locals.tf (activo en prod, desactivado en dev para right-sizing)
+  #checkov:skip=CKV_AWS_133:Retencion de backups controlada por entorno en locals.tf
   identifier                            = "${var.project_name}-db"
   parameter_group_name                  = aws_db_parameter_group.postgres_params.name
   allocated_storage                     = 20
@@ -78,12 +80,12 @@ resource "aws_db_instance" "postgres" {
   password                              = var.db_password
   db_subnet_group_name                  = aws_db_subnet_group.rds_subnet_group.name
   vpc_security_group_ids                = [aws_security_group.rds_sg.id]
-  multi_az = true
+  multi_az                              = local.cfg.rds_multi_az # Réplica síncrona en la segunda zona (AZ-2) en prod
   publicly_accessible                   = false
   skip_final_snapshot                   = true
   storage_encrypted                     = true
   kms_key_id                            = aws_kms_key.main.arn
-  backup_retention_period = var.environment == "prod" ? 7 : 1
+  backup_retention_period               = local.cfg.rds_backup_retention
 
   tags = {
     Name = "${var.project_name}-postgres-instance"

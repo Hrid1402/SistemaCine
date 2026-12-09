@@ -1,5 +1,6 @@
 //DynamoDB 
 resource "aws_dynamodb_table" "seats" {
+  #checkov:skip=CKV_AWS_28:PITR controlado por entorno en locals.tf (activo en prod, desactivado en dev para optimizar costos)
   name         = "${var.project_name}-seats"
   billing_mode = "PAY_PER_REQUEST"
   hash_key     = "showtime_id"
@@ -16,7 +17,7 @@ resource "aws_dynamodb_table" "seats" {
   }
 
   point_in_time_recovery {
-    enabled = true
+    enabled = local.cfg.dynamo_pitr
   }
 
   ttl {

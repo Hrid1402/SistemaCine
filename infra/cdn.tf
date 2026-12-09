@@ -122,7 +122,8 @@ resource "aws_cloudfront_distribution" "cine_cdn" {
 
   restrictions {
     geo_restriction {
-      restriction_type = "none"
+      restriction_type = "whitelist"
+      locations =["PE", "BR", "US", "AR", "CL", "CO", "EC", "BO", "MX", "UY", "PY", "VE", "ES", "CA"]
     }
   }
 

@@ -217,6 +217,7 @@ resource "aws_cloudwatch_metric_alarm" "dlq_messages_alarm" {
 resource "aws_cloudwatch_log_group" "admin" {
   name              = "/aws/lambda/${aws_lambda_function.manage_admin.function_name}"
   retention_in_days = 365
+  kms_key_id        = aws_kms_key.main.arn
 }
 
 

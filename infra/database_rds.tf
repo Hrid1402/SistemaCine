@@ -43,12 +43,12 @@ resource "aws_db_instance" "postgres" {
   password                = var.db_password
   db_subnet_group_name    = aws_db_subnet_group.rds_subnet_group.name
   vpc_security_group_ids  = [aws_security_group.rds_sg.id]
-  multi_az                = true # Réplica síncrona en la segunda zona (AZ-2)
+  multi_az                = local.cfg.rds_multi_az # Réplica síncrona en la segunda zona (AZ-2) en prod
   publicly_accessible     = false
   skip_final_snapshot     = true
   storage_encrypted       = true
   kms_key_id              = aws_kms_key.main.arn
-  backup_retention_period = 7
+  backup_retention_period = local.cfg.rds_backup_retention
 
   tags = { Name = "${var.project_name}-postgres-instance" }
 }

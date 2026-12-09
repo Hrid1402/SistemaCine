@@ -1,21 +1,21 @@
 resource "aws_cloudwatch_log_group" "cartelera" {
   name              = "/aws/lambda/cine-get-billboard"
-  retention_in_days = 365
+  retention_in_days = local.cfg.log_retention_days
 }
 
 resource "aws_cloudwatch_log_group" "reservar" {
   name              = "/aws/lambda/cine-book-seat"
-  retention_in_days = 365
+  retention_in_days = local.cfg.log_retention_days
 }
 
 resource "aws_cloudwatch_log_group" "pagar" {
   name              = "/aws/lambda/cine-process-payment"
-  retention_in_days = 365
+  retention_in_days = local.cfg.log_retention_days
 }
 
 resource "aws_cloudwatch_log_group" "init_db" {
   name              = "/aws/lambda/cine-init-db"
-  retention_in_days = 365
+  retention_in_days = local.cfg.log_retention_days
 }
 
 resource "aws_cloudwatch_metric_alarm" "lambda_errors" {
@@ -213,7 +213,7 @@ resource "aws_cloudwatch_metric_alarm" "dlq_messages_alarm" {
 
 resource "aws_cloudwatch_log_group" "admin" {
   name              = "/aws/lambda/cine-manage-admin"
-  retention_in_days = 365
+  retention_in_days = local.cfg.log_retention_days
 }
 
 
@@ -245,4 +245,12 @@ output "aws_route53_zone_id" {
 output "acm_certificate_arn" {
   description = "ARN del certificado SSL en ACM"
   value       = aws_acm_certificate.cert.arn
+}
+
+output "active_environment" {
+  description = "Entorno activo y su configuracion aplicada"
+  value = {
+    environment = var.environment
+    config      = local.cfg
+  }
 }

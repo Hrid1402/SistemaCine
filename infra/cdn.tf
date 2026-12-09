@@ -53,8 +53,8 @@ resource "aws_cloudfront_distribution" "cine_cdn" {
     }
 
     min_ttl     = 0
-    default_ttl = 300
-    max_ttl     = 3600
+    default_ttl = local.cfg.cf_default_ttl
+    max_ttl     = local.cfg.cf_max_ttl
   }
 
   //Comportamiento para rutas de API Gateway (/api/* sin caché)
@@ -132,7 +132,7 @@ resource "aws_wafv2_web_acl" "cine_waf" {
 
     statement {
       rate_based_statement {
-        limit              = 2000
+        limit              = local.cfg.waf_rate_limit
         aggregate_key_type = "IP"
       }
     }

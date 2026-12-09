@@ -78,8 +78,8 @@ resource "aws_apigatewayv2_stage" "default" {
   auto_deploy = true
 
   default_route_settings {
-    throttling_burst_limit = 6000
-    throttling_rate_limit  = 12000
+    throttling_burst_limit = local.cfg.api_throttling_burst
+    throttling_rate_limit  = local.cfg.api_throttling_rate
   }
 }
 

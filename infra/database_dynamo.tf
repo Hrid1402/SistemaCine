@@ -16,7 +16,7 @@ resource "aws_dynamodb_table" "seats" {
   }
 
   point_in_time_recovery {
-    enabled = true
+    enabled = local.cfg.dynamo_pitr
   }
 
   ttl {

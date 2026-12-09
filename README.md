@@ -18,8 +18,9 @@ El sistema utiliza servicios de AWS diseñados para garantizar alta disponibilid
 
 | Método | Ruta | Acceso | Descripción |
 | :--- | :--- | :--- | :--- |
-| `GET` | `/cartelera` | Público | Consulta películas, salas, precios y asientos disponibles en tiempo real. |
-| `POST` | `/reservar` | Protegido (JWT) | Reserva atómicamente un asiento en DynamoDB para el usuario autenticado. |
-| `POST` | `/pagar` | Protegido (JWT) | Procesa el pago con idempotencia en PostgreSQL y confirma la reserva. |
+| `GET` | `/api/cartelera` | Público | Consulta películas, salas, precios y asientos disponibles en tiempo real. |
+| `POST` | `/api/reservar` | Protegido (JWT) | Reserva atómicamente un asiento en DynamoDB para el usuario autenticado. |
+| `POST` | `/api/pagar` | Protegido (JWT) | Procesa el pago con idempotencia en PostgreSQL y confirma la reserva. |
+| `POST` | `/api/admin` | Protegido (JWT + Grupo `Admins`) | Crea salas, películas y funciones en PostgreSQL. |
 
 > **Autenticación:** Las rutas protegidas se validan mediante un **JWT Authorizer** nativo en API Gateway conectado al User Pool de **Amazon Cognito**. Los usuarios inician sesión directamente contra Cognito y envían su token en la cabecera `Authorization: Bearer <token>`.

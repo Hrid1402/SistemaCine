@@ -20,26 +20,18 @@ resource "aws_route53_zone" "main" {
 
 //Validacion DNS del certificado ACM
 resource "aws_route53_record" "cert_validation" {
-  for_each = {
-    for dvo in aws_acm_certificate.cert.domain_validation_options : dvo.domain_name => {
-      name   = dvo.resource_record_name
-      record = dvo.resource_record_value
-      type   = dvo.resource_record_type
-    }
-  }
-
   allow_overwrite = true
-  name            = each.value.name
-  records         = [each.value.record]
+  name            = tolist(aws_acm_certificate.cert.domain_validation_options)[0].resource_record_name
+  records         = [tolist(aws_acm_certificate.cert.domain_validation_options)[0].resource_record_value]
   ttl             = 60
-  type            = each.value.type
+  type            = tolist(aws_acm_certificate.cert.domain_validation_options)[0].resource_record_type
   zone_id         = aws_route53_zone.main.zone_id
 }
 
 resource "aws_acm_certificate_validation" "cert" {
   provider                = aws.dr
   certificate_arn         = aws_acm_certificate.cert.arn
-  validation_record_fqdns = [for record in aws_route53_record.cert_validation : record.fqdn]
+  validation_record_fqdns = [aws_route53_record.cert_validation.fqdn]
 }
 
 //Health Check Route 53
@@ -47,7 +39,7 @@ resource "aws_route53_health_check" "cloudfront_health_check" {
   fqdn              = aws_cloudfront_distribution.cine_cdn.domain_name
   port              = 443
   type              = "HTTPS"
-  resource_path     = "/cartelera"
+  resource_path     = "/api/cartelera"
   failure_threshold = 3
   request_interval  = 30
 

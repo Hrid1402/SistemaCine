@@ -116,6 +116,7 @@ resource "aws_apigatewayv2_integration" "admin" {
 # --- RUTAS API GATEWAY ---
 
 resource "aws_apigatewayv2_route" "cartelera" {
+  #checkov:skip=CKV_AWS_309:endpoint público, cualquier usuario puede consultar la cartelera sin estar logueado
   api_id             = aws_apigatewayv2_api.cine_api.id
   route_key          = "GET /cartelera"
   target             = "integrations/${aws_apigatewayv2_integration.cartelera.id}"

@@ -24,6 +24,10 @@ resource "aws_lambda_function" "init_db" {
   memory_size                    = 256
   reserved_concurrent_executions = 5
 
+  tracing_config {
+    mode = "Active"
+  }
+
   dead_letter_config {
     target_arn = aws_sqs_queue.init_db_dlq.arn
   }

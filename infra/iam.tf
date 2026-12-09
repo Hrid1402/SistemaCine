@@ -435,6 +435,11 @@ resource "aws_iam_role_policy_attachment" "init_db_dlq" {
   policy_arn = aws_iam_policy.init_db_dlq_policy.arn
 }
 
+resource "aws_iam_role_policy_attachment" "init_db_xray" {
+  role       = aws_iam_role.lambda_init_db.name
+  policy_arn = "arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess"
+}
+
 resource "aws_sqs_queue" "get_billboard_dlq" {
   name                              = "${var.project_name}-get-billboard-dlq"
   message_retention_seconds         = 1209600

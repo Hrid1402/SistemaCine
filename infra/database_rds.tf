@@ -33,33 +33,37 @@ resource "aws_security_group" "rds_sg" {
 
 # --- Instancia RDS Multi-AZ ---
 resource "aws_db_instance" "postgres" {
-  identifier              = "${var.project_name}-db"
-  allocated_storage       = 20
-  max_allocated_storage   = 100
-  engine                  = "postgres"
-  engine_version          = "16"
-  auto_minor_version_upgrade = true
-  deletion_protection      = true
+  identifier                          = "${var.project_name}-db"
+  allocated_storage                   = 20
+  max_allocated_storage               = 100
+  engine                              = "postgres"
+  engine_version                      = "16"
+  auto_minor_version_upgrade          = true
+  deletion_protection                 = true
   iam_database_authentication_enabled = true
-  copy_tags_to_snapshot = true
-  performance_insights_enabled         = true
-  performance_insights_kms_key_id      = aws_kms_key.main.arn
+  copy_tags_to_snapshot               = true
+  performance_insights_enabled        = true
+  performance_insights_kms_key_id     = aws_kms_key.main.arn
   performance_insights_retention_period = 7
-  enabled_cloudwatch_logs_exports       = ["postgresql", "upgrade"]
-  instance_class          = "db.t3.micro"
-  db_name                 = "cinemadb"
-  username                = var.db_username
-  password                = var.db_password
-  db_subnet_group_name    = aws_db_subnet_group.rds_subnet_group.name
-  vpc_security_group_ids  = [aws_security_group.rds_sg.id]
-  multi_az                = true # Réplica síncrona en la segunda zona (AZ-2)
-  publicly_accessible     = false
-  skip_final_snapshot     = true
-  storage_encrypted       = true
-  kms_key_id              = aws_kms_key.main.arn
-  backup_retention_period = 7
+  enabled_cloudwatch_logs_exports     = ["postgresql", "upgrade"]
+  monitoring_interval                 = 60
+  monitoring_role_arn                 = aws_iam_role.rds_enhanced_monitoring.arn
+  instance_class                      = "db.t3.micro"
+  db_name                             = "cinemadb"
+  username                            = var.db_username
+  password                            = var.db_password
+  db_subnet_group_name                = aws_db_subnet_group.rds_subnet_group.name
+  vpc_security_group_ids              = [aws_security_group.rds_sg.id]
+  multi_az                            = true # Réplica síncrona en la segunda zona (AZ-2)
+  publicly_accessible                 = false
+  skip_final_snapshot                 = true
+  storage_encrypted                   = true
+  kms_key_id                          = aws_kms_key.main.arn
+  backup_retention_period             = 7
 
-  tags = { Name = "${var.project_name}-postgres-instance" }
+  tags = {
+    Name = "${var.project_name}-postgres-instance"
+  }
 }
 
 # --- Amazon RDS Proxy ---

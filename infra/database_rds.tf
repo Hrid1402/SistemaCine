@@ -32,9 +32,26 @@ resource "aws_security_group" "rds_sg" {
 }
 
 # --- Instancia RDS Multi-AZ ---
+resource "aws_db_parameter_group" "postgres_params" {
+  name        = "${var.project_name}-postgres16-params"
+  family      = "postgres16"
+  description = "Parameter group para habilitar query logging en PostgreSQL 16"
+
+  parameter {
+    name  = "log_statement"
+    value = "all"
+  }
+
+  parameter {
+    name  = "log_min_duration_statement"
+    value = "1000"
+  }
+}
+
 resource "aws_db_instance" "postgres" {
   #checkov:skip=CKV_AWS_293:Permitir terraform destroy en entorno de laboratorio para control de costos
   identifier                            = "${var.project_name}-db"
+  parameter_group_name                  = aws_db_parameter_group.postgres_params.name
   allocated_storage                     = 20
   max_allocated_storage                 = 100
   engine                                = "postgres"

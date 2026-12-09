@@ -1,9 +1,7 @@
 name: Despliegue Terraform Dev
 
 on:
-  push:
-    branches:
-      - development
+  workflow_dispatch:
 
 permissions:
   id-token: write
@@ -42,6 +40,21 @@ jobs:
 
       - name: Terraform Plan
         run: terraform -chdir=infra plan -out=tfplan
+
+      - name: Evaluar costos con Infracost y OPA/Rego
+        env:
+          INFRACOST_API_KEY: ${{ secrets.INFRACOST_API_KEY }}
+        run: |
+          if [ -z "$INFRACOST_API_KEY" ]; then
+            echo "INFRACOST_API_KEY no configurado; omitiendo chequeo de costos."
+            exit 0
+          fi
+          terraform -chdir=infra show -json tfplan > infra/plan.json
+          curl -fsSL https://raw.githubusercontent.com/infracost/infracost/master/scripts/install.sh | sh
+          infracost breakdown --path infra/plan.json --usage-file infra/infracost-usage.yml --format json --out-file infra/infracost.json
+          curl -L -o opa https://openpolicyagent.org/downloads/latest/opa_linux_amd64_static
+          chmod +x opa
+          ./opa eval --fail-defined --data infra/policy/cost.rego --input infra/infracost.json "data.infracost.deny[x]"
 
       - name: Terraform Apply
         run: terraform -chdir=infra apply -auto-approve tfplan

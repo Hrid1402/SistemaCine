@@ -100,6 +100,7 @@ resource "aws_lambda_function" "book_seat" {
   layers                 = [aws_lambda_layer_version.psycopg2_layer.arn]
   timeout                = 15
   memory_size            = 256
+  kms_key_arn            = aws_kms_key.main.arn
   code_signing_config_arn = aws_lambda_code_signing_config.main.arn
 
   dead_letter_config {

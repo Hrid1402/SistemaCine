@@ -508,3 +508,8 @@ resource "aws_iam_role_policy_attachment" "manage_admin_dlq" {
   role       = aws_iam_role.lambda_manage_admin.name
   policy_arn = aws_iam_policy.manage_admin_dlq_policy.arn
 }
+
+resource "aws_iam_role_policy_attachment" "manage_admin_xray" {
+  role       = aws_iam_role.lambda_manage_admin.name
+  policy_arn = "arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess"
+}

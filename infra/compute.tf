@@ -178,6 +178,10 @@ resource "aws_lambda_function" "manage_admin" {
   memory_size                    = 256
   reserved_concurrent_executions = 10
 
+  tracing_config {
+    mode = "Active"
+  }
+
   dead_letter_config {
     target_arn = aws_sqs_queue.manage_admin_dlq.arn
   }

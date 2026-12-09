@@ -137,7 +137,7 @@ resource "aws_lambda_function" "process_payment" {
       DB_SECRET_NAME      = aws_secretsmanager_secret.db_secret.name
       DB_HOST             = aws_db_proxy.postgres_proxy.endpoint
       DYNAMODB_TABLE_NAME = aws_dynamodb_table.seats.name
-      SNS_TOPIC_ARN       = aws_sns_topic.alertas.arn
+      SNS_TOPIC_ARN       = aws_sns_topic.confirmaciones.arn
     }
   }
 

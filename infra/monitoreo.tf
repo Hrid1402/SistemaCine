@@ -182,12 +182,20 @@ resource "aws_sqs_queue" "compras" {
   }
 }
 
-//SNS
+//SNS (Separado por audiencia: alertas tecnicas vs confirmaciones de clientes)
 resource "aws_sns_topic" "alertas" {
   name              = "${var.project_name}-alertas-sns"
   kms_master_key_id = aws_kms_key.main.key_id
   tags = {
     Name = "${var.project_name}-alertas-sns"
+  }
+}
+
+resource "aws_sns_topic" "confirmaciones" {
+  name              = "${var.project_name}-confirmaciones-sns"
+  kms_master_key_id = aws_kms_key.main.key_id
+  tags = {
+    Name = "${var.project_name}-confirmaciones-sns"
   }
 }
 
@@ -228,8 +236,13 @@ output "sqs_errores_dlq_url" {
 }
 
 output "sns_topic_arn" {
-  description = "ARN del topico SNS de alertas y confirmaciones"
+  description = "ARN del topico SNS de alertas tecnicas (CloudWatch/DLQ)"
   value       = aws_sns_topic.alertas.arn
+}
+
+output "sns_confirmaciones_topic_arn" {
+  description = "ARN del topico SNS de confirmaciones de entradas"
+  value       = aws_sns_topic.confirmaciones.arn
 }
 
 output "cloudfront_url" {

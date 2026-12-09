@@ -191,7 +191,7 @@ resource "aws_iam_policy" "payment_sqs_sns_policy" {
       {
         Effect   = "Allow"
         Action   = ["sns:Publish"]
-        Resource = aws_sns_topic.alertas.arn
+        Resource = aws_sns_topic.confirmaciones.arn
       },
       {
         Effect   = "Allow"

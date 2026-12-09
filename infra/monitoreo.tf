@@ -1,20 +1,20 @@
 resource "aws_cloudwatch_log_group" "cartelera" {
-  name              = "/aws/lambda/${aws_lambda_function.get_billboard.function_name}"
+  name              = "/aws/lambda/cine-get-billboard"
   retention_in_days = 365
 }
 
 resource "aws_cloudwatch_log_group" "reservar" {
-  name              = "/aws/lambda/${aws_lambda_function.book_seat.function_name}"
+  name              = "/aws/lambda/cine-book-seat"
   retention_in_days = 365
 }
 
 resource "aws_cloudwatch_log_group" "pagar" {
-  name              = "/aws/lambda/${aws_lambda_function.process_payment.function_name}"
+  name              = "/aws/lambda/cine-process-payment"
   retention_in_days = 365
 }
 
 resource "aws_cloudwatch_log_group" "init_db" {
-  name              = "/aws/lambda/${aws_lambda_function.init_db.function_name}"
+  name              = "/aws/lambda/cine-init-db"
   retention_in_days = 365
 }
 
@@ -212,7 +212,7 @@ resource "aws_cloudwatch_metric_alarm" "dlq_messages_alarm" {
 }
 
 resource "aws_cloudwatch_log_group" "admin" {
-  name              = "/aws/lambda/${aws_lambda_function.manage_admin.function_name}"
+  name              = "/aws/lambda/cine-manage-admin"
   retention_in_days = 365
 }
 

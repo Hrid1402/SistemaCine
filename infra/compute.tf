@@ -35,6 +35,8 @@ resource "aws_lambda_function" "init_db" {
       DB_DIRECT_HOST = aws_db_instance.postgres.address
     }
   }
+
+  depends_on = [aws_cloudwatch_log_group.init_db]
 }
 
 # Inicializacion automatica de la base de datos al desplegar con Terraform
@@ -81,6 +83,8 @@ resource "aws_lambda_function" "get_billboard" {
       CLOUDFRONT_DOMAIN   = aws_cloudfront_distribution.cine_cdn.domain_name
     }
   }
+
+  depends_on = [aws_cloudwatch_log_group.cartelera]
 }
 
 resource "aws_lambda_function" "book_seat" {
@@ -107,6 +111,8 @@ resource "aws_lambda_function" "book_seat" {
       SQS_QUEUE_URL       = aws_sqs_queue.compras.id
     }
   }
+
+  depends_on = [aws_cloudwatch_log_group.reservar]
 }
 
 resource "aws_lambda_function" "process_payment" {
@@ -134,6 +140,8 @@ resource "aws_lambda_function" "process_payment" {
       SNS_TOPIC_ARN       = aws_sns_topic.alertas.arn
     }
   }
+
+  depends_on = [aws_cloudwatch_log_group.pagar]
 }
 
 # Función Lambda para Administración (manage_admin)
@@ -160,6 +168,8 @@ resource "aws_lambda_function" "manage_admin" {
       DB_HOST        = aws_db_proxy.postgres_proxy.endpoint
     }
   }
+
+  depends_on = [aws_cloudwatch_log_group.admin]
 }
 
 resource "aws_lambda_event_source_mapping" "sqs_compras_to_payment" {

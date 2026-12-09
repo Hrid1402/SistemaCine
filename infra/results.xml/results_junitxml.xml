@@ -1,6 +1,6 @@
 <?xml version="1.0" ?>
-<testsuites disabled="0" errors="0" failures="48" tests="286" time="0.0">
-	<testsuite disabled="0" errors="0" failures="48" name="terraform scan" skipped="1" tests="286" time="0">
+<testsuites disabled="0" errors="0" failures="47" tests="286" time="0.0">
+	<testsuite disabled="0" errors="0" failures="47" name="terraform scan" skipped="1" tests="286" time="0">
 		<properties>
 			<property name="directory" value="['/tf']"/>
 			<property name="add_check" value="False"/>
@@ -80,6 +80,7 @@
 		<testcase name="[NONE][CKV_AWS_16] Ensure all data stored in the RDS is securely encrypted at rest" classname="/database_rds.tf.aws_db_instance.postgres" file="/database_rds.tf"/>
 		<testcase name="[NONE][CKV_AWS_161] Ensure RDS database has IAM authentication enabled" classname="/database_rds.tf.aws_db_instance.postgres" file="/database_rds.tf"/>
 		<testcase name="[NONE][CKV_AWS_293] Ensure that AWS database instances have deletion protection enabled" classname="/database_rds.tf.aws_db_instance.postgres" file="/database_rds.tf"/>
+		<testcase name="[NONE][CKV_AWS_353] Ensure that RDS instances have performance insights enabled" classname="/database_rds.tf.aws_db_instance.postgres" file="/database_rds.tf"/>
 		<testcase name="[NONE][CKV_AWS_211] Ensure RDS uses a modern CaCert" classname="/database_rds.tf.aws_db_instance.postgres" file="/database_rds.tf"/>
 		<testcase name="[NONE][CKV_AWS_393] Ensure AWS GitHub Actions OIDC authorization policies only allow safe claims and claim order on IAM role" classname="/iam.tf.aws_iam_role.lambda_init_db" file="/iam.tf"/>
 		<testcase name="[NONE][CKV_AWS_274] Disallow IAM roles, users, and groups from using the AWS AdministratorAccess policy" classname="/iam.tf.aws_iam_role.lambda_init_db" file="/iam.tf"/>
@@ -255,22 +256,22 @@
 		<testcase name="[NONE][CKV2_AWS_69] Ensure AWS RDS database instance configured with encryption in transit" classname="/database_rds.tf.aws_db_instance.postgres" file="/database_rds.tf"/>
 		<testcase name="[NONE][CKV_AWS_20] S3 Bucket has an ACL defined which allows public READ access." classname="/storage_s3.tf.aws_s3_bucket.posters" file="/storage_s3.tf"/>
 		<testcase name="[NONE][CKV2_AWS_35] AWS NAT Gateways should be utilized for the default route" classname="/network.tf.aws_route_table.private" file="/network.tf"/>
+		<testcase name="[NONE][CKV2_AWS_51] Ensure AWS API Gateway endpoints uses client certificate authentication" classname="/api.tf.aws_apigatewayv2_stage.default" file="/api.tf"/>
 		<testcase name="[NONE][CKV2_AWS_6] Ensure that S3 bucket has a Public Access block" classname="/storage_s3.tf.aws_s3_bucket.posters" file="/storage_s3.tf"/>
-		<testcase name="[NONE][CKV2_AWS_16] Ensure that Auto Scaling is enabled on your DynamoDB tables" classname="/database_dynamo.tf.aws_dynamodb_table.seats" file="/database_dynamo.tf"/>
 		<testcase name="[NONE][CKV2_AWS_75] Ensure no open CORS policy" classname="/compute.tf.aws_lambda_function.init_db" file="/compute.tf"/>
 		<testcase name="[NONE][CKV2_AWS_75] Ensure no open CORS policy" classname="/compute.tf.aws_lambda_function.get_billboard" file="/compute.tf"/>
 		<testcase name="[NONE][CKV2_AWS_75] Ensure no open CORS policy" classname="/compute.tf.aws_lambda_function.book_seat" file="/compute.tf"/>
 		<testcase name="[NONE][CKV2_AWS_75] Ensure no open CORS policy" classname="/compute.tf.aws_lambda_function.process_payment" file="/compute.tf"/>
 		<testcase name="[NONE][CKV2_AWS_75] Ensure no open CORS policy" classname="/compute.tf.aws_lambda_function.manage_admin" file="/compute.tf"/>
 		<testcase name="[NONE][CKV2_AWS_77] Ensure AWS API Gateway Rest API attached WAFv2 WebACL is configured with AMR for Log4j Vulnerability" classname="/api.tf.aws_apigatewayv2_api.cine_api" file="/api.tf"/>
-		<testcase name="[NONE][CKV2_AWS_51] Ensure AWS API Gateway endpoints uses client certificate authentication" classname="/api.tf.aws_apigatewayv2_stage.default" file="/api.tf"/>
+		<testcase name="[NONE][CKV_AWS_57] S3 Bucket has an ACL defined which allows public WRITE access." classname="/storage_s3.tf.aws_s3_bucket.posters" file="/storage_s3.tf"/>
 		<testcase name="[NONE][CKV2_AWS_40] Ensure AWS IAM policy does not allow full IAM privileges" classname="/iam.tf.aws_iam_policy.dynamodb_put_policy" file="/iam.tf"/>
 		<testcase name="[NONE][CKV2_AWS_40] Ensure AWS IAM policy does not allow full IAM privileges" classname="/iam.tf.aws_iam_policy.sqs_send_policy" file="/iam.tf"/>
 		<testcase name="[NONE][CKV2_AWS_40] Ensure AWS IAM policy does not allow full IAM privileges" classname="/iam.tf.aws_iam_policy.payment_sqs_sns_policy" file="/iam.tf"/>
 		<testcase name="[NONE][CKV2_AWS_40] Ensure AWS IAM policy does not allow full IAM privileges" classname="/iam.tf.aws_iam_policy.db_secrets_policy" file="/iam.tf"/>
 		<testcase name="[NONE][CKV2_AWS_40] Ensure AWS IAM policy does not allow full IAM privileges" classname="/iam.tf.aws_iam_policy.s3_read_policy" file="/iam.tf"/>
 		<testcase name="[NONE][CKV2_AWS_40] Ensure AWS IAM policy does not allow full IAM privileges" classname="/iam.tf.aws_iam_role_policy.rds_proxy_policy" file="/iam.tf"/>
-		<testcase name="[NONE][CKV_AWS_57] S3 Bucket has an ACL defined which allows public WRITE access." classname="/storage_s3.tf.aws_s3_bucket.posters" file="/storage_s3.tf"/>
+		<testcase name="[NONE][CKV2_AWS_16] Ensure that Auto Scaling is enabled on your DynamoDB tables" classname="/database_dynamo.tf.aws_dynamodb_table.seats" file="/database_dynamo.tf"/>
 		<testcase name="[NONE][CKV_AWS_145] Ensure that S3 buckets are encrypted with KMS by default" classname="/storage_s3.tf.aws_s3_bucket.posters" file="/storage_s3.tf"/>
 		<testcase name="[NONE][CKV_AWS_21] Ensure all data stored in the S3 bucket have versioning enabled" classname="/storage_s3.tf.aws_s3_bucket.posters" file="/storage_s3.tf"/>
 		<testcase name="[NONE][CKV_AWS_19] Ensure all data stored in the S3 bucket is securely encrypted at rest" classname="/storage_s3.tf.aws_s3_bucket.posters" file="/storage_s3.tf"/>
@@ -1148,7 +1149,7 @@ Guideline: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aw
 		<testcase name="[NONE][CKV_AWS_129] Ensure that respective logs of Amazon Relational Database Service (Amazon RDS) are enabled" classname="/database_rds.tf.aws_db_instance.postgres" file="/database_rds.tf">
 			<failure type="failure" message="Ensure that respective logs of Amazon Relational Database Service (Amazon RDS) are enabled">
 Resource: aws_db_instance.postgres
-File: /database_rds.tf: 35-59
+File: /database_rds.tf: 35-62
 Guideline: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-iam-policies/ensure-that-respective-logs-of-amazon-relational-database-service-amazon-rds-are-enabled
 
 		35 | resource &quot;aws_db_instance&quot; &quot;postgres&quot; {
@@ -1161,27 +1162,30 @@ Guideline: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aw
 		42 |   deletion_protection      = true
 		43 |   iam_database_authentication_enabled = true
 		44 |   copy_tags_to_snapshot = true
-		45 |   instance_class          = &quot;db.t3.micro&quot;
-		46 |   db_name                 = &quot;cinemadb&quot;
-		47 |   username                = var.db_username
-		48 |   password                = var.db_password
-		49 |   db_subnet_group_name    = aws_db_subnet_group.rds_subnet_group.name
-		50 |   vpc_security_group_ids  = [aws_security_group.rds_sg.id]
-		51 |   multi_az                = true # Réplica síncrona en la segunda zona (AZ-2)
-		52 |   publicly_accessible     = false
-		53 |   skip_final_snapshot     = true
-		54 |   storage_encrypted       = true
-		55 |   kms_key_id              = aws_kms_key.main.arn
-		56 |   backup_retention_period = 7
-		57 | 
-		58 |   tags = { Name = &quot;${var.project_name}-postgres-instance&quot; }
-		59 | }
+		45 |   performance_insights_enabled         = true
+		46 |   performance_insights_kms_key_id      = aws_kms_key.main.arn
+		47 |   performance_insights_retention_period = 7
+		48 |   instance_class          = &quot;db.t3.micro&quot;
+		49 |   db_name                 = &quot;cinemadb&quot;
+		50 |   username                = var.db_username
+		51 |   password                = var.db_password
+		52 |   db_subnet_group_name    = aws_db_subnet_group.rds_subnet_group.name
+		53 |   vpc_security_group_ids  = [aws_security_group.rds_sg.id]
+		54 |   multi_az                = true # Réplica síncrona en la segunda zona (AZ-2)
+		55 |   publicly_accessible     = false
+		56 |   skip_final_snapshot     = true
+		57 |   storage_encrypted       = true
+		58 |   kms_key_id              = aws_kms_key.main.arn
+		59 |   backup_retention_period = 7
+		60 | 
+		61 |   tags = { Name = &quot;${var.project_name}-postgres-instance&quot; }
+		62 | }
 </failure>
 		</testcase>
 		<testcase name="[NONE][CKV_AWS_118] Ensure that enhanced monitoring is enabled for Amazon RDS instances" classname="/database_rds.tf.aws_db_instance.postgres" file="/database_rds.tf">
 			<failure type="failure" message="Ensure that enhanced monitoring is enabled for Amazon RDS instances">
 Resource: aws_db_instance.postgres
-File: /database_rds.tf: 35-59
+File: /database_rds.tf: 35-62
 Guideline: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-logging-policies/ensure-that-enhanced-monitoring-is-enabled-for-amazon-rds-instances
 
 		35 | resource &quot;aws_db_instance&quot; &quot;postgres&quot; {
@@ -1194,54 +1198,24 @@ Guideline: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aw
 		42 |   deletion_protection      = true
 		43 |   iam_database_authentication_enabled = true
 		44 |   copy_tags_to_snapshot = true
-		45 |   instance_class          = &quot;db.t3.micro&quot;
-		46 |   db_name                 = &quot;cinemadb&quot;
-		47 |   username                = var.db_username
-		48 |   password                = var.db_password
-		49 |   db_subnet_group_name    = aws_db_subnet_group.rds_subnet_group.name
-		50 |   vpc_security_group_ids  = [aws_security_group.rds_sg.id]
-		51 |   multi_az                = true # Réplica síncrona en la segunda zona (AZ-2)
-		52 |   publicly_accessible     = false
-		53 |   skip_final_snapshot     = true
-		54 |   storage_encrypted       = true
-		55 |   kms_key_id              = aws_kms_key.main.arn
-		56 |   backup_retention_period = 7
-		57 | 
-		58 |   tags = { Name = &quot;${var.project_name}-postgres-instance&quot; }
-		59 | }
-</failure>
-		</testcase>
-		<testcase name="[NONE][CKV_AWS_353] Ensure that RDS instances have performance insights enabled" classname="/database_rds.tf.aws_db_instance.postgres" file="/database_rds.tf">
-			<failure type="failure" message="Ensure that RDS instances have performance insights enabled">
-Resource: aws_db_instance.postgres
-File: /database_rds.tf: 35-59
-Guideline: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-logging-policies/bc-aws-353
-
-		35 | resource &quot;aws_db_instance&quot; &quot;postgres&quot; {
-		36 |   identifier              = &quot;${var.project_name}-db&quot;
-		37 |   allocated_storage       = 20
-		38 |   max_allocated_storage   = 100
-		39 |   engine                  = &quot;postgres&quot;
-		40 |   engine_version          = &quot;16&quot;
-		41 |   auto_minor_version_upgrade = true
-		42 |   deletion_protection      = true
-		43 |   iam_database_authentication_enabled = true
-		44 |   copy_tags_to_snapshot = true
-		45 |   instance_class          = &quot;db.t3.micro&quot;
-		46 |   db_name                 = &quot;cinemadb&quot;
-		47 |   username                = var.db_username
-		48 |   password                = var.db_password
-		49 |   db_subnet_group_name    = aws_db_subnet_group.rds_subnet_group.name
-		50 |   vpc_security_group_ids  = [aws_security_group.rds_sg.id]
-		51 |   multi_az                = true # Réplica síncrona en la segunda zona (AZ-2)
-		52 |   publicly_accessible     = false
-		53 |   skip_final_snapshot     = true
-		54 |   storage_encrypted       = true
-		55 |   kms_key_id              = aws_kms_key.main.arn
-		56 |   backup_retention_period = 7
-		57 | 
-		58 |   tags = { Name = &quot;${var.project_name}-postgres-instance&quot; }
-		59 | }
+		45 |   performance_insights_enabled         = true
+		46 |   performance_insights_kms_key_id      = aws_kms_key.main.arn
+		47 |   performance_insights_retention_period = 7
+		48 |   instance_class          = &quot;db.t3.micro&quot;
+		49 |   db_name                 = &quot;cinemadb&quot;
+		50 |   username                = var.db_username
+		51 |   password                = var.db_password
+		52 |   db_subnet_group_name    = aws_db_subnet_group.rds_subnet_group.name
+		53 |   vpc_security_group_ids  = [aws_security_group.rds_sg.id]
+		54 |   multi_az                = true # Réplica síncrona en la segunda zona (AZ-2)
+		55 |   publicly_accessible     = false
+		56 |   skip_final_snapshot     = true
+		57 |   storage_encrypted       = true
+		58 |   kms_key_id              = aws_kms_key.main.arn
+		59 |   backup_retention_period = 7
+		60 | 
+		61 |   tags = { Name = &quot;${var.project_name}-postgres-instance&quot; }
+		62 | }
 </failure>
 		</testcase>
 		<testcase name="[NONE][CKV_AWS_158] Ensure that CloudWatch Log Group is encrypted by KMS" classname="/monitoreo.tf.aws_cloudwatch_log_group.cartelera" file="/monitoreo.tf">
@@ -1413,7 +1387,7 @@ Guideline: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aw
 		<testcase name="[NONE][CKV2_AWS_30] Ensure Postgres RDS as aws_db_instance has Query Logging enabled" classname="/database_rds.tf.aws_db_instance.postgres" file="/database_rds.tf">
 			<failure type="failure" message="Ensure Postgres RDS as aws_db_instance has Query Logging enabled">
 Resource: aws_db_instance.postgres
-File: /database_rds.tf: 35-59
+File: /database_rds.tf: 35-62
 Guideline: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-general-policies/ensure-postgres-rds-has-query-logging-enabled
 
 		35 | resource &quot;aws_db_instance&quot; &quot;postgres&quot; {
@@ -1426,21 +1400,24 @@ Guideline: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aw
 		42 |   deletion_protection      = true
 		43 |   iam_database_authentication_enabled = true
 		44 |   copy_tags_to_snapshot = true
-		45 |   instance_class          = &quot;db.t3.micro&quot;
-		46 |   db_name                 = &quot;cinemadb&quot;
-		47 |   username                = var.db_username
-		48 |   password                = var.db_password
-		49 |   db_subnet_group_name    = aws_db_subnet_group.rds_subnet_group.name
-		50 |   vpc_security_group_ids  = [aws_security_group.rds_sg.id]
-		51 |   multi_az                = true # Réplica síncrona en la segunda zona (AZ-2)
-		52 |   publicly_accessible     = false
-		53 |   skip_final_snapshot     = true
-		54 |   storage_encrypted       = true
-		55 |   kms_key_id              = aws_kms_key.main.arn
-		56 |   backup_retention_period = 7
-		57 | 
-		58 |   tags = { Name = &quot;${var.project_name}-postgres-instance&quot; }
-		59 | }
+		45 |   performance_insights_enabled         = true
+		46 |   performance_insights_kms_key_id      = aws_kms_key.main.arn
+		47 |   performance_insights_retention_period = 7
+		48 |   instance_class          = &quot;db.t3.micro&quot;
+		49 |   db_name                 = &quot;cinemadb&quot;
+		50 |   username                = var.db_username
+		51 |   password                = var.db_password
+		52 |   db_subnet_group_name    = aws_db_subnet_group.rds_subnet_group.name
+		53 |   vpc_security_group_ids  = [aws_security_group.rds_sg.id]
+		54 |   multi_az                = true # Réplica síncrona en la segunda zona (AZ-2)
+		55 |   publicly_accessible     = false
+		56 |   skip_final_snapshot     = true
+		57 |   storage_encrypted       = true
+		58 |   kms_key_id              = aws_kms_key.main.arn
+		59 |   backup_retention_period = 7
+		60 | 
+		61 |   tags = { Name = &quot;${var.project_name}-postgres-instance&quot; }
+		62 | }
 </failure>
 		</testcase>
 		<testcase name="[NONE][CKV2_AWS_57] Ensure Secrets Manager secrets should have automatic rotation enabled" classname="/security.tf.aws_secretsmanager_secret.db_secret" file="/security.tf">
@@ -1459,38 +1436,6 @@ Guideline: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aw
 		25 |     Name = &quot;${var.project_name}-db-secret&quot;
 		26 |   }
 		27 | }
-</failure>
-		</testcase>
-		<testcase name="[NONE][CKV_AWS_18] Ensure the S3 bucket has access logging enabled" classname="/storage_s3.tf.aws_s3_bucket.posters" file="/storage_s3.tf">
-			<failure type="failure" message="Ensure the S3 bucket has access logging enabled">
-Resource: aws_s3_bucket.posters
-File: /storage_s3.tf: 2-9
-Guideline: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/s3-policies/s3-13-enable-logging
-
-		2 | resource &quot;aws_s3_bucket&quot; &quot;posters&quot; {
-		3 |   bucket        = var.s3_bucket_name
-		4 |   force_destroy = true
-		5 | 
-		6 |   tags = {
-		7 |     Name = &quot;${var.project_name}-posters-bucket&quot;
-		8 |   }
-		9 | }
-</failure>
-		</testcase>
-		<testcase name="[NONE][CKV_AWS_144] Ensure that S3 bucket has cross-region replication enabled" classname="/storage_s3.tf.aws_s3_bucket.posters" file="/storage_s3.tf">
-			<failure type="failure" message="Ensure that S3 bucket has cross-region replication enabled">
-Resource: aws_s3_bucket.posters
-File: /storage_s3.tf: 2-9
-Guideline: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-general-policies/ensure-that-s3-bucket-has-cross-region-replication-enabled
-
-		2 | resource &quot;aws_s3_bucket&quot; &quot;posters&quot; {
-		3 |   bucket        = var.s3_bucket_name
-		4 |   force_destroy = true
-		5 | 
-		6 |   tags = {
-		7 |     Name = &quot;${var.project_name}-posters-bucket&quot;
-		8 |   }
-		9 | }
 </failure>
 		</testcase>
 		<testcase name="[NONE][CKV2_AWS_61] Ensure that an S3 bucket has a lifecycle configuration" classname="/storage_s3.tf.aws_s3_bucket.posters" file="/storage_s3.tf">
@@ -1541,6 +1486,38 @@ Guideline: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aw
 		36 |     Name = &quot;${var.project_name}-kms-key-dr&quot;
 		37 |   }
 		38 | }
+</failure>
+		</testcase>
+		<testcase name="[NONE][CKV_AWS_18] Ensure the S3 bucket has access logging enabled" classname="/storage_s3.tf.aws_s3_bucket.posters" file="/storage_s3.tf">
+			<failure type="failure" message="Ensure the S3 bucket has access logging enabled">
+Resource: aws_s3_bucket.posters
+File: /storage_s3.tf: 2-9
+Guideline: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/s3-policies/s3-13-enable-logging
+
+		2 | resource &quot;aws_s3_bucket&quot; &quot;posters&quot; {
+		3 |   bucket        = var.s3_bucket_name
+		4 |   force_destroy = true
+		5 | 
+		6 |   tags = {
+		7 |     Name = &quot;${var.project_name}-posters-bucket&quot;
+		8 |   }
+		9 | }
+</failure>
+		</testcase>
+		<testcase name="[NONE][CKV_AWS_144] Ensure that S3 bucket has cross-region replication enabled" classname="/storage_s3.tf.aws_s3_bucket.posters" file="/storage_s3.tf">
+			<failure type="failure" message="Ensure that S3 bucket has cross-region replication enabled">
+Resource: aws_s3_bucket.posters
+File: /storage_s3.tf: 2-9
+Guideline: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/aws-policies/aws-general-policies/ensure-that-s3-bucket-has-cross-region-replication-enabled
+
+		2 | resource &quot;aws_s3_bucket&quot; &quot;posters&quot; {
+		3 |   bucket        = var.s3_bucket_name
+		4 |   force_destroy = true
+		5 | 
+		6 |   tags = {
+		7 |     Name = &quot;${var.project_name}-posters-bucket&quot;
+		8 |   }
+		9 | }
 </failure>
 		</testcase>
 		<testcase name="[NONE][CKV_AWS_309] Ensure API GatewayV2 routes specify an authorization type" classname="/api.tf.aws_apigatewayv2_route.cartelera" file="/api.tf">

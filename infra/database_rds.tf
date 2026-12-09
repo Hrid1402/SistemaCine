@@ -41,6 +41,7 @@ resource "aws_db_instance" "postgres" {
   auto_minor_version_upgrade = true
   deletion_protection      = true
   iam_database_authentication_enabled = true
+  copy_tags_to_snapshot = true
   instance_class          = "db.t3.micro"
   db_name                 = "cinemadb"
   username                = var.db_username

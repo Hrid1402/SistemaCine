@@ -15,6 +15,25 @@ resource "aws_s3_bucket_versioning" "posters_versioning" {
   }
 }
 
+resource "aws_s3_bucket_lifecycle_configuration" "posters_lifecycle" {
+  bucket = aws_s3_bucket.posters.id
+
+  rule {
+    id     = "limpiar-versiones-antiguas"
+    status = "Enabled"
+
+    filter {}
+
+    noncurrent_version_expiration {
+      noncurrent_days = 30
+    }
+
+    abort_incomplete_multipart_upload {
+      days_after_initiation = 7
+    }
+  }
+}
+
 //S3 Bucket Public Access Block
 resource "aws_s3_bucket_public_access_block" "posters" {
   bucket                  = aws_s3_bucket.posters.id
@@ -96,4 +115,15 @@ data "aws_iam_policy_document" "s3_oac_policy" {
 resource "aws_s3_bucket_policy" "posters_bucket_policy" {
   bucket = aws_s3_bucket.posters.id
   policy = data.aws_iam_policy_document.s3_oac_policy.json
+}
+
+resource "aws_s3_bucket_cors_configuration" "posters_cors" {
+  bucket = aws_s3_bucket.posters.id
+
+  cors_rule {
+    allowed_headers = ["*"]
+    allowed_methods = ["PUT", "GET", "HEAD"]
+    allowed_origins = ["https://${var.domain_name}", "http://localhost:8080"]
+    max_age_seconds = 3000
+  }
 }

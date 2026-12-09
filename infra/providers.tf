@@ -22,6 +22,8 @@ provider "aws" {
     tags = {
       Project     = var.project_name
       Environment = var.environment
+      ManagedBy   = "Terraform"
+      CostCenter  = "CineSpot-Cloud"
     }
   }
 }
@@ -34,6 +36,8 @@ provider "aws" {
     tags = {
       Project     = var.project_name
       Environment = var.environment
+      ManagedBy   = "Terraform"
+      CostCenter  = "CineSpot-Cloud"
     }
   }
 }

@@ -72,6 +72,10 @@ resource "aws_lambda_function" "get_billboard" {
   memory_size                    = 256
   reserved_concurrent_executions = 20
 
+  tracing_config {
+    mode = "Active"
+  }
+
   dead_letter_config {
     target_arn = aws_sqs_queue.get_billboard_dlq.arn
   }

@@ -100,6 +100,11 @@ resource "aws_iam_role_policy_attachment" "process_payment_basic" {
   policy_arn = "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
 }
 
+resource "aws_iam_role_policy_attachment" "get_billboard_xray" {
+  role       = aws_iam_role.lambda_get_billboard.name
+  policy_arn = "arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess"
+}
+
 resource "aws_iam_role_policy_attachment" "process_payment_secrets" {
   role       = aws_iam_role.lambda_process_payment.name
   policy_arn = aws_iam_policy.db_secrets_policy.arn

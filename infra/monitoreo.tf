@@ -18,6 +18,7 @@ resource "aws_cloudwatch_log_group" "pagar" {
 resource "aws_cloudwatch_log_group" "init_db" {
   name              = "/aws/lambda/${aws_lambda_function.init_db.function_name}"
   retention_in_days = 365
+  kms_key_id        = aws_kms_key.main.arn
 }
 
 resource "aws_cloudwatch_metric_alarm" "lambda_errors" {

@@ -14,6 +14,7 @@ resource "aws_lambda_layer_version" "psycopg2_layer" {
 
 resource "aws_lambda_function" "init_db" {
   #checkov:skip=CKV_AWS_272:El codigo se empaqueta localmente con archive_file
+  #checkov:skip=CKV_AWS_115:Cuenta AWS con cuota de concurrencia limitada (minimo 10 sin reservar); usa escala por defecto
   filename                       = data.archive_file.lambda_zip.output_path
   function_name                  = "cine-init-db"
   role                           = aws_iam_role.lambda_init_db.arn
@@ -23,7 +24,6 @@ resource "aws_lambda_function" "init_db" {
   layers                         = [aws_lambda_layer_version.psycopg2_layer.arn]
   timeout                        = 60
   memory_size                    = 256
-  reserved_concurrent_executions = 5
   kms_key_arn                    = aws_kms_key.main.arn
 
   tracing_config {
@@ -70,6 +70,7 @@ resource "aws_lambda_invocation" "init_db" {
 
 resource "aws_lambda_function" "get_billboard" {
   #checkov:skip=CKV_AWS_272:No se utiliza AWS Signer en entorno academico/laboratorio
+  #checkov:skip=CKV_AWS_115:Cuenta AWS con cuota de concurrencia limitada (minimo 10 sin reservar); usa escala por defecto
   filename                       = data.archive_file.lambda_zip.output_path
   function_name                  = "cine-get-billboard"
   role                           = aws_iam_role.lambda_get_billboard.arn
@@ -79,7 +80,6 @@ resource "aws_lambda_function" "get_billboard" {
   layers                         = [aws_lambda_layer_version.psycopg2_layer.arn]
   timeout                        = 15
   memory_size                    = 256
-  reserved_concurrent_executions = 20
   kms_key_arn                    = aws_kms_key.main.arn
 
   tracing_config {
@@ -111,6 +111,7 @@ resource "aws_lambda_function" "get_billboard" {
 
 resource "aws_lambda_function" "book_seat" {
   #checkov:skip=CKV_AWS_272:El codigo se empaqueta localmente con archive_file
+  #checkov:skip=CKV_AWS_115:Cuenta AWS con cuota de concurrencia limitada (minimo 10 sin reservar); usa escala por defecto
   filename                       = data.archive_file.lambda_zip.output_path
   function_name                  = "cine-book-seat"
   role                           = aws_iam_role.lambda_book_seat.arn
@@ -120,7 +121,6 @@ resource "aws_lambda_function" "book_seat" {
   layers                         = [aws_lambda_layer_version.psycopg2_layer.arn]
   timeout                        = 15
   memory_size                    = 256
-  reserved_concurrent_executions = 20
   kms_key_arn                    = aws_kms_key.main.arn
 
   tracing_config {
@@ -150,6 +150,7 @@ resource "aws_lambda_function" "book_seat" {
 
 resource "aws_lambda_function" "process_payment" {
   #checkov:skip=CKV_AWS_272:El codigo se empaqueta localmente con archive_file
+  #checkov:skip=CKV_AWS_115:Cuenta AWS con cuota de concurrencia limitada (minimo 10 sin reservar); usa escala por defecto
   filename                       = data.archive_file.lambda_zip.output_path
   function_name                  = "cine-process-payment"
   role                           = aws_iam_role.lambda_process_payment.arn
@@ -159,7 +160,6 @@ resource "aws_lambda_function" "process_payment" {
   layers                         = [aws_lambda_layer_version.psycopg2_layer.arn]
   timeout                        = 15
   memory_size                    = 256
-  reserved_concurrent_executions = 20
   kms_key_arn                    = aws_kms_key.main.arn
 
   dead_letter_config {
@@ -191,6 +191,7 @@ resource "aws_lambda_function" "process_payment" {
 # Función Lambda para Administración (manage_admin)
 resource "aws_lambda_function" "manage_admin" {
   #checkov:skip=CKV_AWS_272:No se utiliza AWS Signer en entorno academico/laboratorio
+  #checkov:skip=CKV_AWS_115:Cuenta AWS con cuota de concurrencia limitada (minimo 10 sin reservar); usa escala por defecto
   filename                       = data.archive_file.lambda_zip.output_path
   function_name                  = "cine-manage-admin"
   role                           = aws_iam_role.lambda_manage_admin.arn
@@ -200,7 +201,6 @@ resource "aws_lambda_function" "manage_admin" {
   layers                         = [aws_lambda_layer_version.psycopg2_layer.arn]
   timeout                        = 15
   memory_size                    = 256
-  reserved_concurrent_executions = 10
   kms_key_arn                    = aws_kms_key.main.arn
 
   tracing_config {

@@ -117,6 +117,10 @@ resource "aws_lambda_function" "process_payment" {
   kms_key_arn                    = aws_kms_key.main.arn
   code_signing_config_arn        = aws_lambda_code_signing_config.main.arn
 
+  dead_letter_config {
+    target_arn = aws_sqs_queue.process_payment_dlq.arn
+  }
+
   tracing_config {
     mode = "Active"
   }
@@ -168,4 +172,15 @@ resource "aws_lambda_event_source_mapping" "sqs_compras_to_payment" {
   function_name    = aws_lambda_function.process_payment.arn
   batch_size       = 10
   enabled          = true
+}
+
+resource "aws_sqs_queue" "process_payment_dlq" {
+  name                      = "${var.project_name}-process-payment-dlq"
+  message_retention_seconds = 1209600
+  kms_master_key_id         = aws_kms_key.main.key_id
+  kms_data_key_reuse_period_seconds = 300
+
+  tags = {
+    Name = "${var.project_name}-process-payment-dlq"
+  }
 }

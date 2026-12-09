@@ -13,15 +13,16 @@ resource "aws_lambda_layer_version" "psycopg2_layer" {
 }
 
 resource "aws_lambda_function" "init_db" {
-  filename         = data.archive_file.lambda_zip.output_path
-  function_name    = "cine-init-db"
-  role             = aws_iam_role.lambda_init_db.arn
-  handler          = "init_db.lambda_handler"
-  runtime          = "python3.11"
-  source_code_hash = data.archive_file.lambda_zip.output_base64sha256
-  layers           = [aws_lambda_layer_version.psycopg2_layer.arn]
-  timeout          = 30
-  memory_size      = 256
+  filename                       = data.archive_file.lambda_zip.output_path
+  function_name                  = "cine-init-db"
+  role                           = aws_iam_role.lambda_init_db.arn
+  handler                        = "init_db.lambda_handler"
+  runtime                        = "python3.11"
+  source_code_hash               = data.archive_file.lambda_zip.output_base64sha256
+  layers                         = [aws_lambda_layer_version.psycopg2_layer.arn]
+  timeout                        = 30
+  memory_size                    = 256
+  reserved_concurrent_executions = 5
 
   dead_letter_config {
     target_arn = aws_sqs_queue.init_db_dlq.arn

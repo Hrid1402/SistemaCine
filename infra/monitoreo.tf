@@ -6,6 +6,7 @@ resource "aws_cloudwatch_log_group" "cartelera" {
 resource "aws_cloudwatch_log_group" "reservar" {
   name              = "/aws/lambda/${aws_lambda_function.book_seat.function_name}"
   retention_in_days = 365
+  kms_key_id        = aws_kms_key.main.arn
 }
 
 resource "aws_cloudwatch_log_group" "pagar" {

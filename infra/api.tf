@@ -72,10 +72,31 @@ resource "aws_apigatewayv2_authorizer" "cognito_jwt" {
   }
 }
 
+resource "aws_cloudwatch_log_group" "api_access_logs" {
+  name              = "/aws/apigateway/${var.project_name}-api-${var.environment}"
+  retention_in_days = local.cfg.log_retention_days
+  kms_key_id        = aws_kms_key.main.arn
+}
+
 resource "aws_apigatewayv2_stage" "default" {
   api_id      = aws_apigatewayv2_api.cine_api.id
   name        = "$default"
   auto_deploy = true
+
+  access_log_settings {
+    destination_arn = aws_cloudwatch_log_group.api_access_logs.arn
+    format = jsonencode({
+      requestId               = "$context.requestId"
+      sourceIp                = "$context.identity.sourceIp"
+      requestTime             = "$context.requestTime"
+      protocol                = "$context.protocol"
+      httpMethod              = "$context.httpMethod"
+      routeKey                = "$context.routeKey"
+      status                  = "$context.status"
+      responseLength          = "$context.responseLength"
+      integrationErrorMessage = "$context.integrationErrorMessage"
+    })
+  }
 
   default_route_settings {
     throttling_burst_limit = local.cfg.api_throttling_burst

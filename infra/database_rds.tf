@@ -13,11 +13,11 @@ resource "aws_security_group" "rds_sg" {
   vpc_id      = aws_vpc.main.id
 
   ingress {
-    description     = "Permitir PostgreSQL exclusivamente desde el Proxy y Lambdas"
+    description     = "Permitir PostgreSQL exclusivamente desde el Proxy e init_db"
     from_port       = 5432
     to_port         = 5432
     protocol        = "tcp"
-    security_groups = [aws_security_group.rds_proxy_sg.id, aws_security_group.lambda_vpc_sg.id]
+    security_groups = [aws_security_group.rds_proxy_sg.id, aws_security_group.lambda_init_db_sg.id]
   }
 
   egress {

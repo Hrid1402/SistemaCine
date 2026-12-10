@@ -37,7 +37,7 @@ resource "aws_lambda_function" "init_db" {
   # Integración con la Red Privada (VPC)
   vpc_config {
     subnet_ids         = [aws_subnet.privada_az1.id, aws_subnet.privada_az2.id]
-    security_group_ids = [aws_security_group.lambda_vpc_sg.id]
+    security_group_ids = [aws_security_group.lambda_init_db_sg.id]
   }
 
   environment {

@@ -3,6 +3,7 @@ import time
 import boto3
 import json
 import psycopg2
+from botocore.exceptions import ClientError
 
 table = boto3.resource('dynamodb').Table(os.environ['DYNAMODB_TABLE_NAME'])
 sns_client = boto3.client('sns')
@@ -69,12 +70,24 @@ def process_single_payment(body, user_id=None):
         cursor.close()
         conn.close()
 
-    table.update_item(
-        Key={'showtime_id': str(showtime_id), 'seat_id': str(seat_id)},
-        UpdateExpression="SET #st = :paid, payment_id = :pid REMOVE #ttl",
-        ExpressionAttributeNames={'#st': 'status', '#ttl': 'ttl'},
-        ExpressionAttributeValues={':paid': 'PAID', ':pid': idempotency_key}
-    )
+    expr_values = {':paid': 'PAID', ':pid': idempotency_key, ':pending': 'PENDING_PAYMENT'}
+    condition_expr = '#st = :pending'
+    if user_id and item.get('user_id'):
+        condition_expr += ' AND user_id = :uid'
+        expr_values[':uid'] = user_id
+
+    try:
+        table.update_item(
+            Key={'showtime_id': str(showtime_id), 'seat_id': str(seat_id)},
+            UpdateExpression="SET #st = :paid, payment_id = :pid REMOVE #ttl",
+            ConditionExpression=condition_expr,
+            ExpressionAttributeNames={'#st': 'status', '#ttl': 'ttl'},
+            ExpressionAttributeValues=expr_values
+        )
+    except ClientError as e:
+        if e.response['Error']['Code'] == 'ConditionalCheckFailedException':
+            return 409, {"error": "La reserva ya fue cancelada o confirmada previamente."}
+        raise e
 
     result_payload = {
         "message": "Pago procesado y reserva confirmada exitosamente.",

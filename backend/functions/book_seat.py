@@ -106,7 +106,28 @@ def cancel_reservation(body, user_id):
             "body": json.dumps({"error": "No se puede cancelar un asiento que ya fue pagado."})
         }
 
-    table.delete_item(Key={'showtime_id': str(showtime_id), 'seat_id': str(seat_id)})
+    expr_values = {':pending': 'PENDING_PAYMENT'}
+    condition_expr = '#st = :pending'
+    if user_id and item.get('user_id'):
+        condition_expr += ' AND user_id = :uid'
+        expr_values[':uid'] = user_id
+
+    try:
+        table.delete_item(
+            Key={'showtime_id': str(showtime_id), 'seat_id': str(seat_id)},
+            ConditionExpression=condition_expr,
+            ExpressionAttributeNames={'#st': 'status'},
+            ExpressionAttributeValues=expr_values
+        )
+    except ClientError as e:
+        if e.response['Error']['Code'] == 'ConditionalCheckFailedException':
+            return {
+                "statusCode": 409,
+                "headers": {"Content-Type": "application/json"},
+                "body": json.dumps({"error": "El estado de la reserva cambió mientras se cancelaba."})
+            }
+        raise e
+
     return {
         "statusCode": 200,
         "headers": {"Content-Type": "application/json"},

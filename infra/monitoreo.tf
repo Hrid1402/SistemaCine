@@ -174,7 +174,7 @@ resource "aws_sqs_queue" "dlq" {
 
 resource "aws_sqs_queue" "compras" {
   name                       = "${var.project_name}-cola-compras"
-  visibility_timeout_seconds = 30
+  visibility_timeout_seconds = 90
   message_retention_seconds  = 86400 # 1 day
   kms_master_key_id          = aws_kms_key.main.key_id
   redrive_policy = jsonencode({

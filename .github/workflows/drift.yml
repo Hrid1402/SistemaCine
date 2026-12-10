@@ -1,0 +1,71 @@
+name: Deteccion de Drift (Terraform)
+
+on:
+  schedule:
+    - cron: "0 13 * * 1-5" # Lunes a viernes 08:00 PET (13:00 UTC)
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Entorno a verificar"
+        required: true
+        default: "prod"
+        type: choice
+        options:
+          - prod
+          - dev
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  drift-check:
+    name: Verificar Drift (${{ inputs.environment || 'prod' }})
+    runs-on: ubuntu-latest
+    environment: dev
+
+    env:
+      TF_VAR_aws_region: "sa-east-1"
+      TF_VAR_environment: ${{ inputs.environment || 'prod' }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      TF_VAR_cloudflare_zone_id: ${{ secrets.CLOUDFLARE_ZONE_ID }}
+
+    steps:
+      - name: Checkout del codigo
+        uses: actions/checkout@v4
+
+      - name: Configurar credenciales AWS via OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: "sa-east-1"
+
+      - name: Instalar Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.10.5"
+
+      - name: Terraform Init
+        run: |
+          terraform -chdir=infra init \
+            -backend-config="bucket=${{ vars.TF_STATE_BUCKET }}" \
+            -backend-config="region=us-east-2"
+
+      - name: Detectar Drift (terraform plan)
+        id: plan
+        run: |
+          set +e
+          terraform -chdir=infra plan -detailed-exitcode -input=false -no-color
+          EXIT_CODE=$?
+          set -e
+
+          if [ "$EXIT_CODE" -eq 0 ]; then
+            echo "Sin drift: la infraestructura en AWS coincide con Terraform."
+            exit 0
+          elif [ "$EXIT_CODE" -eq 2 ]; then
+            echo "::error::Drift detectado: existen diferencias entre el codigo Terraform y el estado actual en AWS."
+            exit 2
+          else
+            echo "::error::Error ejecutando terraform plan (codigo $EXIT_CODE)."
+            exit $EXIT_CODE
+          fi

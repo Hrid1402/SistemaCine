@@ -10,6 +10,7 @@ on:
         type: choice
         options:
           - prod
+          - qa
           - dev
 
 permissions:

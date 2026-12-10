@@ -30,10 +30,11 @@ Sistema serverless de venta y reserva de entradas de cine desplegado sobre AWS c
 
 > **Autenticación:** Las rutas protegidas usan un **JWT Authorizer** en API Gateway conectado al User Pool de **Amazon Cognito** (`Authorization: Bearer <token>`).
 
-## Entornos (`dev` y `prod`)
+## Entornos (`dev`, `qa` y `prod`)
 
 La infraestructura se parametriza mediante `var.environment` en `infra/variables.tf`:
 * **`dev`:** Single-AZ en RDS, retención de backups de 1 día, PITR y backup DR desactivados, retención de logs de 7 días y caché de CloudFront en `0`.
+* **`qa`:** Single-AZ en RDS, retención de backups de 3 días, DynamoDB PITR activo, backup DR desactivado, retención de logs de 30 días, caché corta en CloudFront (`60s`/`300s`) y límites intermedios de throttling/WAF.
 * **`prod`:** RDS Multi-AZ, retención de backups de 7 días, DynamoDB PITR y backup DR activos, retención de logs de 365 días, caché de CloudFront habilitada y límites de throttling productivos.
 
 ## Despliegue

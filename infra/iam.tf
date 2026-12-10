@@ -51,7 +51,7 @@ resource "aws_iam_role_policy_attachment" "get_billboard_s3" {
 
 resource "aws_iam_role_policy_attachment" "get_billboard_dynamo" {
   role       = aws_iam_role.lambda_get_billboard.name
-  policy_arn = aws_iam_policy.dynamodb_put_policy.arn
+  policy_arn = aws_iam_policy.dynamodb_read_policy.arn
 }
 
 # Rol IAM para la función book_seat
@@ -74,7 +74,7 @@ resource "aws_iam_role_policy_attachment" "book_seat_basic" {
 
 resource "aws_iam_role_policy_attachment" "book_seat_dynamo" {
   role       = aws_iam_role.lambda_book_seat.name
-  policy_arn = aws_iam_policy.dynamodb_put_policy.arn
+  policy_arn = aws_iam_policy.dynamodb_book_policy.arn
 }
 
 resource "aws_iam_role_policy_attachment" "book_seat_secrets" {
@@ -112,7 +112,7 @@ resource "aws_iam_role_policy_attachment" "process_payment_secrets" {
 
 resource "aws_iam_role_policy_attachment" "process_payment_dynamo" {
   role       = aws_iam_role.lambda_process_payment.name
-  policy_arn = aws_iam_policy.dynamodb_put_policy.arn
+  policy_arn = aws_iam_policy.dynamodb_payment_policy.arn
 }
 
 # --- NUEVO: Rol IAM para la función manage_admin ---
@@ -163,15 +163,56 @@ resource "aws_iam_role_policy_attachment" "manage_admin_s3_upload" {
   policy_arn = aws_iam_policy.s3_upload_policy.arn
 }
 
-# Política compartida para DynamoDB (Crear, consultar y actualizar reservas)
-resource "aws_iam_policy" "dynamodb_put_policy" {
-  name = "lambda-dynamodb-put-policy"
+# Políticas DynamoDB con mínimo privilegio por función
+resource "aws_iam_policy" "dynamodb_read_policy" {
+  name        = "${var.project_name}-dynamodb-read-policy"
+  description = "Permite a get_billboard consultar disponibilidad de asientos en DynamoDB"
   policy = jsonencode({
     Version = "2012-10-17"
     Statement = [
       {
         Effect   = "Allow"
-        Action   = ["dynamodb:PutItem", "dynamodb:GetItem", "dynamodb:UpdateItem", "dynamodb:DeleteItem", "dynamodb:Query"]
+        Action   = ["dynamodb:Query"]
+        Resource = aws_dynamodb_table.seats.arn
+      },
+      {
+        Effect   = "Allow"
+        Action   = ["kms:Decrypt"]
+        Resource = aws_kms_key.main.arn
+      }
+    ]
+  })
+}
+
+resource "aws_iam_policy" "dynamodb_book_policy" {
+  name        = "${var.project_name}-dynamodb-book-policy"
+  description = "Permite a book_seat crear, leer y cancelar reservas en DynamoDB"
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect   = "Allow"
+        Action   = ["dynamodb:PutItem", "dynamodb:GetItem", "dynamodb:DeleteItem"]
+        Resource = aws_dynamodb_table.seats.arn
+      },
+      {
+        Effect   = "Allow"
+        Action   = ["kms:Decrypt", "kms:GenerateDataKey"]
+        Resource = aws_kms_key.main.arn
+      }
+    ]
+  })
+}
+
+resource "aws_iam_policy" "dynamodb_payment_policy" {
+  name        = "${var.project_name}-dynamodb-payment-policy"
+  description = "Permite a process_payment validar y confirmar pagos en DynamoDB"
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect   = "Allow"
+        Action   = ["dynamodb:GetItem", "dynamodb:UpdateItem"]
         Resource = aws_dynamodb_table.seats.arn
       },
       {

@@ -152,6 +152,33 @@ resource "aws_security_group" "lambda_vpc_sg" {
   }
 }
 
+resource "aws_security_group" "lambda_init_db_sg" {
+  name        = "${var.project_name}-lambda-init-db-sg"
+  description = "Security group exclusivo para init_db con acceso directo a RDS y Secrets Manager"
+  vpc_id      = aws_vpc.main.id
+
+  egress {
+    description = "Permitir PostgreSQL interno directo hacia RDS para inicializacion"
+    from_port   = 5432
+    to_port     = 5432
+    protocol    = "tcp"
+    cidr_blocks = ["10.0.0.0/16"]
+  }
+
+  egress {
+    description = "Permitir HTTPS interno hacia Secrets Manager VPC Endpoint"
+    from_port   = 443
+    to_port     = 443
+    protocol    = "tcp"
+    cidr_blocks = ["10.0.0.0/16"]
+  }
+
+  tags = {
+    Name        = "${var.project_name}-lambda-init-db-sg"
+    Environment = var.environment
+  }
+}
+
 resource "aws_security_group" "vpce_sg" {
   name        = "${var.project_name}-vpce-sg"
   description = "Security group para los VPC Endpoints de interfaz"
@@ -162,7 +189,7 @@ resource "aws_security_group" "vpce_sg" {
     from_port       = 443
     to_port         = 443
     protocol        = "tcp"
-    security_groups = [aws_security_group.lambda_vpc_sg.id]
+    security_groups = [aws_security_group.lambda_vpc_sg.id, aws_security_group.lambda_init_db_sg.id]
   }
 
   tags = {

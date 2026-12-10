@@ -102,6 +102,6 @@ resource "aws_route53_record" "root" {
   alias {
     name                   = aws_cloudfront_distribution.cine_cdn.domain_name
     zone_id                = aws_cloudfront_distribution.cine_cdn.hosted_zone_id
-    evaluate_target_health = true
+    evaluate_target_health = false
   }
 }

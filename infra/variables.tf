@@ -36,12 +36,12 @@ variable "db_password" {
 
 variable "environment" {
   type        = string
-  description = "Entorno de despliegue (dev, prod)"
+  description = "Entorno de despliegue (dev, qa, prod)"
   default     = "dev"
 
   validation {
-    condition     = contains(["dev", "prod"], var.environment)
-    error_message = "El entorno debe ser 'dev' o 'prod'."
+    condition     = contains(["dev", "qa", "prod"], var.environment)
+    error_message = "El entorno debe ser 'dev', 'qa' o 'prod'."
   }
 }
 
@@ -58,6 +58,18 @@ locals {
       waf_rate_limit       = 10000
       api_throttling_burst = 200
       api_throttling_rate  = 400
+    }
+    qa = {
+      rds_multi_az         = false
+      rds_backup_retention = 3
+      dynamo_pitr          = true
+      enable_dr_backup     = false
+      log_retention_days   = 30
+      cf_default_ttl       = 60
+      cf_max_ttl           = 300
+      waf_rate_limit       = 5000
+      api_throttling_burst = 1000
+      api_throttling_rate  = 2000
     }
     prod = {
       rds_multi_az         = true

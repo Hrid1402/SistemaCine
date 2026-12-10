@@ -10,6 +10,7 @@ on:
         type: choice
         options:
           - prod
+          - qa
           - dev
 
 permissions:
@@ -40,6 +41,8 @@ jobs:
 
       - name: Instalar Terraform
         uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.10.5"
 
       - name: Terraform Init
         run: |

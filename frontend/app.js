@@ -10,9 +10,22 @@ let movies = [];
 let selectedMovie = null;
 let selectedSeat = null;
 let pendingSeatId = null;
+const pendingPaymentKeys = {};
 let countdownTimer = null;
 let pollTimer = null;
 let isPreviewMode = false;
+
+function getIdempotencyKey(showtimeId, seatId) {
+  const k = `${showtimeId}#${seatId}`;
+  if (!pendingPaymentKeys[k]) {
+    pendingPaymentKeys[k] = crypto.randomUUID ? crypto.randomUUID() : `pay-${Date.now()}`;
+  }
+  return pendingPaymentKeys[k];
+}
+
+function clearIdempotencyKey(showtimeId, seatId) {
+  delete pendingPaymentKeys[`${showtimeId}#${seatId}`];
+}
 
 async function computeUserHash(email) {
   if (!email || !crypto.subtle) return "";
@@ -348,6 +361,7 @@ if ($("btnReserve")) {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || `Error ${res.status}`);
       pendingSeatId = data.seat.nombre;
+      clearIdempotencyKey(selectedMovie.showtime_id, pendingSeatId);
       setMsg("bookingMsg", data.message);
       await loadBillboard(true);
     } catch (err) {
@@ -380,6 +394,7 @@ if ($("btnCancel")) {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || `Error ${res.status}`);
+      clearIdempotencyKey(selectedMovie.showtime_id, pendingSeatId);
       setMsg("bookingMsg", data.message);
       pendingSeatId = null;
       stopCountdown();
@@ -401,7 +416,7 @@ if ($("btnPay")) {
       return;
     }
     try {
-      const key = crypto.randomUUID ? crypto.randomUUID() : `pay-${Date.now()}`;
+      const key = getIdempotencyKey(selectedMovie.showtime_id, pendingSeatId);
       const res = await fetch(`${API_BASE}/api/pagar`, {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${idToken}` },
@@ -413,6 +428,7 @@ if ($("btnPay")) {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || `Error ${res.status}`);
+      clearIdempotencyKey(selectedMovie.showtime_id, pendingSeatId);
       setMsg("bookingMsg", data.message);
       $("btnPay").classList.add("hidden");
       $("btnCancel").classList.add("hidden");
